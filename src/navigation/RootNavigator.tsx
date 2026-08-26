@@ -15,13 +15,16 @@ import AddEditRewardScreen from '../screens/AddEditRewardScreen';
 import StatisticsScreen from '../screens/StatisticsScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import AccountScreen from '../screens/AccountScreen';
+import { useThemeSync } from '../hooks/useThemeSync';
+
+
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigator() {
   const { user, initializing } = useAuth();
   const { theme } = useTheme();
-
+  useThemeSync();
   if (initializing) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: theme.background }}>

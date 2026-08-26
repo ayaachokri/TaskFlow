@@ -13,7 +13,7 @@ import { AppStackParamList } from '../navigation/types';
 type Props = NativeStackScreenProps<AppStackParamList, 'Account'>;
 
 export default function AccountScreen({ navigation }: Props) {
-  const { theme, mode } = useTheme();
+  const { theme, themeId, themes } = useTheme();
   const { user } = useAuth();
   const { tasks } = useTasks();
   const { rewards } = useRewards();
@@ -30,7 +30,7 @@ export default function AccountScreen({ navigation }: Props) {
   const achievements = getAchievements(totalCompleted, longestStreak, rewardsRedeemed);
   const initials = (user?.displayName || user?.email || '?').charAt(0).toUpperCase();
   const story = buildStory(totalCompleted, longestStreak, rewardsRedeemed);
-  const favoriteTheme = mode === 'system' ? 'System default' : mode.charAt(0).toUpperCase() + mode.slice(1);
+  const favoriteTheme = themes.find((t) => t.id === themeId)?.name ?? 'Moonlight';
 
   return (
     <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.container}>

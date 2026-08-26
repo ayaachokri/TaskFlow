@@ -1,26 +1,30 @@
 import React, { createContext, useContext, useState, useMemo } from 'react';
 import { useColorScheme } from 'react-native';
-import { lightTheme, darkTheme, Theme } from '../constants/theme';
+import { THEMES, Theme, ThemeDefinition, DEFAULT_LIGHT_THEME_ID, DEFAULT_DARK_THEME_ID } from '../constants/theme';
+import { useTranslation } from '../hooks/useTranslation';
 
-export type ThemeMode = 'light' | 'dark' | 'system';
 
 interface ThemeContextValue {
   theme: Theme;
-  isDark: boolean;
-  mode: ThemeMode;
-  setMode: (mode: ThemeMode) => void;
+  themeId: string;
+  setThemeId: (id: string) => void;
+  themes: ThemeDefinition[];
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
-  const [mode, setMode] = useState<ThemeMode>('system');
+  const [themeId, setThemeId] = useState<string>(
+    systemScheme === 'dark' ? DEFAULT_DARK_THEME_ID : DEFAULT_LIGHT_THEME_ID
+  );
 
-  const isDark = mode === 'system' ? systemScheme === 'dark' : mode === 'dark';
-  const theme = isDark ? darkTheme : lightTheme;
+  const themeDef = THEMES.find((t) => t.id === themeId) ?? THEMES[0];
 
-  const value = useMemo(() => ({ theme, isDark, mode, setMode }), [theme, isDark, mode]);
+  const value = useMemo(
+    () => ({ theme: themeDef.colors, themeId, setThemeId, themes: THEMES }),
+    [themeId, themeDef]
+  );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

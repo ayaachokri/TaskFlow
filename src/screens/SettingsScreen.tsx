@@ -1,22 +1,23 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable, Switch, StyleSheet, ActivityIndicator } from 'react-native';
-import { useTheme, ThemeMode } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { logoutUser } from '../services/authService';
 import { useSettings } from '../hooks/useSettings';
 import { updateSettings } from '../services/settingsService';
+import { useTranslation } from '../hooks/useTranslation';
 import { UserSettings } from '../types/settings';
+import { LANGUAGES, Language } from '../constants/translations';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'Settings'>;
 
-const THEME_OPTIONS: ThemeMode[] = ['light', 'dark', 'system'];
-
 export default function SettingsScreen({ navigation }: Props) {
-  const { theme, mode, setMode } = useTheme();
+  const { theme, themeId, setThemeId, themes } = useTheme();
   const { user } = useAuth();
   const { settings, loading } = useSettings();
+  const { t } = useTranslation();
   const [loggingOut, setLoggingOut] = useState(false);
 
   function handleToggle(key: keyof UserSettings, value: boolean) {
@@ -24,9 +25,13 @@ export default function SettingsScreen({ navigation }: Props) {
     updateSettings(user.uid, { [key]: value } as Partial<UserSettings>);
   }
 
-  function handleThemeSelect(newMode: ThemeMode) {
-    setMode(newMode);
-    if (user) updateSettings(user.uid, { themeMode: newMode });
+  function handleThemeSelect(id: string) {
+    setThemeId(id);
+    if (user) updateSettings(user.uid, { themeId: id });
+  }
+
+  function handleLanguageSelect(code: Language) {
+    if (user) updateSettings(user.uid, { language: code });
   }
 
   async function handleLogout() {
@@ -46,56 +51,83 @@ export default function SettingsScreen({ navigation }: Props) {
   return (
     <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.container}>
       <Pressable onPress={() => navigation.goBack()} style={{ marginBottom: 12 }}>
-        <Text style={{ color: theme.primary }}>← Back</Text>
+        <Text style={{ color: theme.primary }}>{t('back')}</Text>
       </Pressable>
 
-      <Text style={[styles.title, { color: theme.text }]}>Settings</Text>
+      <Text style={[styles.title, { color: theme.text }]}>{t('settings')}</Text>
 
-      <Section title="Appearance" theme={theme}>
-        <Text style={[styles.label, { color: theme.text }]}>Theme</Text>
-        <View style={styles.pillRow}>
-          {THEME_OPTIONS.map((opt) => (
-            <Pressable
-              key={opt}
-              onPress={() => handleThemeSelect(opt)}
-              style={[styles.pill, { borderColor: theme.border, backgroundColor: mode === opt ? theme.primary : 'transparent' }]}
-            >
-              <Text style={{ color: mode === opt ? '#fff' : theme.text, fontSize: 13 }}>
-                {opt.charAt(0).toUpperCase() + opt.slice(1)}
+      <Section title={t('appearance')} theme={theme}>
+        <Text style={[styles.label, { color: theme.text, marginBottom: 10 }]}>{t('theme')}</Text>
+        <View style={styles.swatchGrid}>
+          {themes.map((def) => (
+            <Pressable key={def.id} onPress={() => handleThemeSelect(def.id)} style={styles.swatchWrap}>
+              <View
+                style={[
+                  styles.swatch,
+                  {
+                    backgroundColor: def.colors.background,
+                    borderColor: themeId === def.id ? def.colors.primary : theme.border,
+                    borderWidth: themeId === def.id ? 3 : 1,
+                  },
+                ]}
+              >
+                <View style={[styles.swatchDot, { backgroundColor: def.colors.primary }]} />
+                <View style={[styles.swatchDot, { backgroundColor: def.colors.surface, borderWidth: 1, borderColor: def.colors.border }]} />
+              </View>
+              <Text
+                numberOfLines={1}
+                style={{ color: theme.textSecondary, fontSize: 10, marginTop: 4, width: 68, textAlign: 'center' }}
+              >
+                {def.name}
               </Text>
             </Pressable>
           ))}
         </View>
       </Section>
 
-      <Section title="Notifications" theme={theme}>
-        <SettingRow theme={theme} label="Task reminders" description="1 day and 1 hour before due tasks"
+      <Section title={t('notifications')} theme={theme}>
+        <SettingRow theme={theme} label={t('taskReminders')} description={t('taskRemindersDesc')}
           value={settings.notificationsEnabled} onChange={(v) => handleToggle('notificationsEnabled', v)} />
       </Section>
 
-      <Section title="Sound" theme={theme}>
-        <SettingRow theme={theme} label="Sound effects" description="Play a sound on task completion"
+      <Section title={t('sound')} theme={theme}>
+        <SettingRow theme={theme} label={t('soundEffects')} description={t('soundEffectsDesc')}
           value={settings.soundEnabled} onChange={(v) => handleToggle('soundEnabled', v)} />
       </Section>
 
-      <Section title="Focus" theme={theme}>
-        <SettingRow theme={theme} label="Focus Mode" description="Coming soon — hides distractions while you work"
+      <Section title={t('focus')} theme={theme}>
+        <SettingRow theme={theme} label={t('focusMode')} description={t('focusModeDesc')}
           value={settings.focusModeEnabled} onChange={(v) => handleToggle('focusModeEnabled', v)} />
-        <SettingRow theme={theme} label="App Blocking" description="Coming soon — blocks distracting apps during Focus Mode"
+        <SettingRow theme={theme} label={t('appBlocking')} description={t('appBlockingDesc')}
           value={settings.appBlockingEnabled} onChange={(v) => handleToggle('appBlockingEnabled', v)} />
       </Section>
 
-      <Section title="Language" theme={theme}>
-        <Text style={{ color: theme.textSecondary, fontSize: 13 }}>English (more languages coming soon)</Text>
+      <Section title={t('language')} theme={theme}>
+        <View style={styles.pillRow}>
+          {LANGUAGES.map((lang) => (
+            <Pressable
+              key={lang.code}
+              onPress={() => handleLanguageSelect(lang.code)}
+              style={[
+                styles.pill,
+                { borderColor: theme.border, backgroundColor: settings.language === lang.code ? theme.primary : 'transparent' },
+              ]}
+            >
+              <Text style={{ color: settings.language === lang.code ? '#fff' : theme.text, fontSize: 13 }}>
+                {lang.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       </Section>
 
-      <Section title="Accessibility" theme={theme}>
-        <SettingRow theme={theme} label="Large text" description="Increase text size across the app"
+      <Section title={t('accessibility')} theme={theme}>
+        <SettingRow theme={theme} label={t('largeText')} description={t('largeTextDesc')}
           value={settings.largeTextEnabled} onChange={(v) => handleToggle('largeTextEnabled', v)} />
       </Section>
 
       <Pressable style={[styles.logoutButton, { borderColor: theme.border }]} onPress={handleLogout} disabled={loggingOut}>
-        {loggingOut ? <ActivityIndicator color={theme.text} /> : <Text style={{ color: '#EF4444', fontWeight: '600' }}>Log Out</Text>}
+        {loggingOut ? <ActivityIndicator color={theme.text} /> : <Text style={{ color: '#EF4444', fontWeight: '600' }}>{t('logOut')}</Text>}
       </Pressable>
     </ScrollView>
   );
@@ -136,4 +168,8 @@ const styles = StyleSheet.create({
   pill: { borderWidth: 1, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14 },
   settingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8 },
   logoutButton: { borderWidth: 1, borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 8 },
+  swatchGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  swatchWrap: { alignItems: 'center' },
+  swatch: { width: 52, height: 52, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  swatchDot: { width: 14, height: 14, borderRadius: 7 },
 });

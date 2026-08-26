@@ -10,6 +10,7 @@ import TaskCard from '../components/TaskCard';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppStackParamList } from '../navigation/types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from '../hooks/useTranslation';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'Home'>;
 
@@ -19,6 +20,7 @@ export default function HomeScreen({ navigation }: Props) {
   const { tasks, loading, error } = useTasks();
   const [loggingOut, setLoggingOut] = useState(false);
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   const sorted = [...tasks].sort((a, b) => {
     if (a.completed !== b.completed) return a.completed ? 1 : -1;
@@ -59,24 +61,14 @@ export default function HomeScreen({ navigation }: Props) {
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={styles.header}>
-        <View>
-          <Text style={[styles.title, { color: theme.text }]}>
-            Welcome, {user?.displayName || 'there'}
-          </Text>
-          <Text style={{ color: theme.textSecondary, marginTop: 2 }}>
-            {tasks.length === 0
-              ? 'No tasks yet'
-              : `${completedCount} of ${tasks.length} completed`}
-          </Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-          <Pressable onPress={() => navigation.navigate('Account')} hitSlop={8}>
-            <Text style={{ fontSize: 20 }}>👤</Text>
-          </Pressable>
-          <Pressable onPress={() => navigation.navigate('Settings')} hitSlop={8}>
-            <Text style={{ fontSize: 20 }}>⚙️</Text>
-          </Pressable>
-        </View>
+        <Text style={[styles.title, { color: theme.text }]}>
+          {t('welcome')}, {user?.displayName || 'there'}
+        </Text>
+        <Text style={{ color: theme.textSecondary, marginTop: 2 }}>
+          {tasks.length === 0
+            ? t('noTasksYet')
+            : `${completedCount} / ${tasks.length} ${t('completed')}`}
+        </Text>
       </View>
 
       {loading ? (
@@ -111,11 +103,21 @@ export default function HomeScreen({ navigation }: Props) {
           <Text style={[styles.bottomBarLabel, { color: theme.textSecondary }]}>Stats</Text>
         </Pressable>
 
+        <Pressable onPress={() => navigation.navigate('Account')} style={styles.bottomBarButton} hitSlop={6}>
+          <Text style={styles.bottomBarIcon}>👤</Text>
+          <Text style={[styles.bottomBarLabel, { color: theme.textSecondary }]}>{t('account')}</Text>
+        </Pressable>
+
         <Pressable
           style={[styles.fab, { backgroundColor: theme.primary }]}
           onPress={() => navigation.navigate('AddEditTask')}
         >
           <Text style={styles.fabText}>+</Text>
+        </Pressable>
+
+        <Pressable onPress={() => navigation.navigate('Settings')} style={styles.bottomBarButton} hitSlop={6}>
+          <Text style={styles.bottomBarIcon}>⚙️</Text>
+          <Text style={[styles.bottomBarLabel, { color: theme.textSecondary }]}>{t('settings')}</Text>
         </Pressable>
 
         <Pressable onPress={() => navigation.navigate('Rewards')} style={styles.bottomBarButton} hitSlop={10}>
@@ -143,9 +145,9 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     paddingTop: 12,
   },
-  bottomBarButton: { alignItems: 'center', width: 64 },
-  bottomBarIcon: { fontSize: 22 },
-  bottomBarLabel: { fontSize: 11, marginTop: 2 },
+  bottomBarButton: { alignItems: 'center', width: 52 },
+  bottomBarIcon: { fontSize: 20 },
+  bottomBarLabel: { fontSize: 10, marginTop: 2 },
   fab: {
     width: 56,
     height: 56,

@@ -1,7 +1,6 @@
-import { ThemeMode } from '../context/ThemeContext';
 
 export interface UserSettings {
-  themeMode: ThemeMode;
+  themeId: string;
   notificationsEnabled: boolean;
   soundEnabled: boolean;
   language: string;
@@ -11,7 +10,7 @@ export interface UserSettings {
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  themeMode: 'system',
+  themeId: 'moonlight',
   notificationsEnabled: true,
   soundEnabled: true,
   language: 'en',

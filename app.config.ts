@@ -3,7 +3,7 @@ import { ExpoConfig, ConfigContext } from 'expo/config';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  icon: './assets/icon.png',           // 1024x1024
+  icon: './assets/icon1.png',           // 1024x1024
   splash: {
     image: './assets/splash.png',
     backgroundColor: '#6366F1',
