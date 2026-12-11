@@ -5,12 +5,21 @@ export type AuthStackParamList = {
 };
 
 export type AppStackParamList = {
+  Main: undefined;
   Home: undefined;
+  Plan: undefined;
   AddEditTask: { taskId?: string } | undefined;
   Rewards: undefined;
   AddEditReward: { rewardId?: string } | undefined;
   Statistics: undefined;
   Settings: undefined;
+  Account: undefined;
+};
+
+export type TabParamList = {
+  Home: undefined;
+  Plan: undefined;
+  Rewards: undefined;
   Account: undefined;
 };
 

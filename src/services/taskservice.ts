@@ -3,6 +3,8 @@ import {
   addDoc,
   updateDoc,
   deleteDoc,
+  getDoc,
+  writeBatch,
   doc,
   query,
   where,
@@ -15,6 +17,7 @@ import {
 import { db } from './firebase';
 import { Task, TaskFormData } from '../types/task';
 import { scheduleTaskReminders, cancelTaskReminders } from './notificationService';
+import { nextOccurrence } from '../utils/recurrence';
 
 const TASKS_COLLECTION = 'tasks';
 
@@ -29,7 +32,9 @@ function toTask(id: string, data: any): Task {
     frequency: data.frequency,
     priority: data.priority,
     completed: data.completed ?? false,
+    completedAt: (data.completedAt as Timestamp)?.toDate?.().toISOString() ?? null,
     dueDate: data.dueDate ?? null,
+    recurrenceNextId: data.recurrenceNextId ?? null,
     notificationIds: data.notificationIds ?? [],
     createdAt: (data.createdAt as Timestamp)?.toDate?.().toISOString() ?? new Date().toISOString(),
     updatedAt: (data.updatedAt as Timestamp)?.toDate?.().toISOString() ?? new Date().toISOString(),
@@ -72,6 +77,8 @@ export async function createTask(userId: string, form: TaskFormData): Promise<{ 
       priority: form.priority,
       dueDate: form.dueDate,
       completed: false,
+      completedAt: null,
+      recurrenceNextId: null,
       notificationIds: [],
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -88,6 +95,8 @@ export async function createTask(userId: string, form: TaskFormData): Promise<{ 
       priority: form.priority,
       dueDate: form.dueDate,
       completed: false,
+      completedAt: null,
+      recurrenceNextId: null,
       notificationIds: [],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -122,6 +131,8 @@ export async function updateTask(
       priority: form.priority,
       dueDate: form.dueDate,
       completed: false,
+      completedAt: null,
+      recurrenceNextId: null,
       notificationIds: [],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -143,21 +154,107 @@ export async function updateTask(
   }
 }
 
+/**
+ * Complete / un-complete a task.
+ *
+ * Repeating tasks (daily / weekly / monthly): completing one keeps it as a normal completed task
+ * (so points, streaks and stats work as usual) AND creates the next occurrence, atomically.
+ * Un-completing removes that next occurrence again, unless it has already been completed.
+ * Pass the whole `task` so we know whether it repeats; without it this behaves like a plain toggle.
+ */
 export async function toggleTaskCompletion(
   taskId: string,
   completed: boolean,
-  notificationIds: string[]
-): Promise<{ error: string | null }> {
+  notificationIds: string[],
+  task?: Task
+): Promise<{ error: string | null; nextDueDate?: string | null }> {
   try {
-    // Completing a task means its reminders are pointless — cancel them.
+    const taskRef = doc(db, TASKS_COLLECTION, taskId);
+
     if (completed) {
+      // Completing a task means its reminders are pointless — cancel them.
       await cancelTaskReminders(notificationIds);
+
+      const repeats = !!task && task.frequency !== 'once' && !task.recurrenceNextId;
+      if (!repeats || !task) {
+        await updateDoc(taskRef, {
+          completed: true,
+          completedAt: serverTimestamp(),
+          notificationIds: [],
+          updatedAt: serverTimestamp(),
+        });
+        return { error: null };
+      }
+
+      const nextDue = nextOccurrence(task.dueDate, task.frequency);
+      const nextRef = doc(collection(db, TASKS_COLLECTION));
+      const batch = writeBatch(db);
+      batch.update(taskRef, {
+        completed: true,
+        completedAt: serverTimestamp(),
+        notificationIds: [],
+        recurrenceNextId: nextRef.id,
+        updatedAt: serverTimestamp(),
+      });
+      batch.set(nextRef, {
+        userId: task.userId,
+        title: task.title,
+        description: task.description,
+        frequency: task.frequency,
+        priority: task.priority,
+        dueDate: nextDue,
+        completed: false,
+        completedAt: null,
+        recurrenceNextId: null,
+        notificationIds: [],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      await batch.commit();
+
+      // Reminders for the new occurrence. A failure here must not undo the completion.
+      try {
+        const ids = await scheduleTaskReminders({
+          ...task,
+          id: nextRef.id,
+          dueDate: nextDue,
+          completed: false,
+          completedAt: null,
+          recurrenceNextId: null,
+          notificationIds: [],
+        });
+        if (ids.length > 0) await updateDoc(nextRef, { notificationIds: ids });
+      } catch (err) {
+        console.error('scheduling reminders for next occurrence failed:', err);
+      }
+      return { error: null, nextDueDate: nextDue };
     }
-    await updateDoc(doc(db, TASKS_COLLECTION, taskId), {
-      completed,
-      notificationIds: completed ? [] : notificationIds,
+
+    // ---- un-complete ----
+    const batch = writeBatch(db);
+    let clearLink = true;
+    if (task?.recurrenceNextId) {
+      const childRef = doc(db, TASKS_COLLECTION, task.recurrenceNextId);
+      const child = await getDoc(childRef);
+      if (child.exists()) {
+        if (child.data().completed === true) {
+          // The next occurrence was already done: keep the link so re-completing this one
+          // does not create a duplicate series.
+          clearLink = false;
+        } else {
+          await cancelTaskReminders(child.data().notificationIds ?? []);
+          batch.delete(childRef);
+        }
+      }
+    }
+    batch.update(taskRef, {
+      completed: false,
+      completedAt: null,
+      notificationIds,
+      ...(clearLink ? { recurrenceNextId: null } : {}),
       updatedAt: serverTimestamp(),
     });
+    await batch.commit();
     return { error: null };
   } catch (err) {
     console.error('toggleTaskCompletion error:', err);

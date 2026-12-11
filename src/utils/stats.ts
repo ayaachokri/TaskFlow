@@ -30,7 +30,7 @@ export function getWeeklyCompletions(tasks: Task[]): WeeklyCompletion[] {
 
     const count = tasks.filter((t) => {
       if (!t.completed) return false;
-      const updated = new Date(t.updatedAt);
+      const updated = new Date(t.completedAt ?? t.updatedAt);
       return updated >= date && updated < nextDate;
     }).length;
 
@@ -53,7 +53,7 @@ export function getCurrentStreak(tasks: Task[]): number {
     tasks
       .filter((t) => t.completed)
       .map((t) => {
-        const d = new Date(t.updatedAt);
+        const d = new Date(t.completedAt ?? t.updatedAt);
         d.setHours(0, 0, 0, 0);
         return d.getTime();
       })
@@ -84,7 +84,7 @@ export function getLongestStreak(tasks: Task[]): number {
       tasks
         .filter((t) => t.completed)
         .map((t) => {
-          const d = new Date(t.updatedAt);
+          const d = new Date(t.completedAt ?? t.updatedAt);
           d.setHours(0, 0, 0, 0);
           return d.getTime();
         })
@@ -102,4 +102,58 @@ export function getLongestStreak(tasks: Task[]): number {
   }
 
   return longest;
+}
+
+// ---- Phase 4: time-based helpers (use completedAt, falling back to updatedAt) ----
+export function completionDate(t: Task): Date | null {
+  return t.completed ? new Date(t.completedAt ?? t.updatedAt) : null;
+}
+
+function localDayKey(d: Date): string {
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+/** Number of tasks completed per local day, keyed by "YYYY-M-D". */
+export function completionsByDay(tasks: Task[]): Record<string, number> {
+  const map: Record<string, number> = {};
+  for (const t of tasks) {
+    const d = completionDate(t);
+    if (!d) continue;
+    const k = localDayKey(d);
+    map[k] = (map[k] ?? 0) + 1;
+  }
+  return map;
+}
+
+export function countOn(map: Record<string, number>, day: Date): number {
+  return map[localDayKey(day)] ?? 0;
+}
+
+/** Last `days` days (oldest first), ending today. */
+export function getDailyCounts(tasks: Task[], days: number, end: Date = new Date()): { date: Date; count: number }[] {
+  const map = completionsByDay(tasks);
+  const out: { date: Date; count: number }[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(end.getFullYear(), end.getMonth(), end.getDate() - i);
+    out.push({ date: d, count: countOn(map, d) });
+  }
+  return out;
+}
+
+/** Rolling 7-day blocks (oldest first) ending today. */
+export function getWeeklyTotals(tasks: Task[], weeks: number, end: Date = new Date()): { start: Date; count: number }[] {
+  const daily = getDailyCounts(tasks, weeks * 7, end);
+  const out: { start: Date; count: number }[] = [];
+  for (let w = 0; w < weeks; w++) {
+    const block = daily.slice(w * 7, w * 7 + 7);
+    out.push({ start: block[0].date, count: block.reduce((s, x) => s + x.count, 0) });
+  }
+  return out;
+}
+
+export function getCompletedThisMonth(tasks: Task[], now: Date = new Date()): number {
+  return tasks.filter((t) => {
+    const d = completionDate(t);
+    return d && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+  }).length;
 }

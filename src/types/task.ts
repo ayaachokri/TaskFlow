@@ -9,8 +9,10 @@ export interface Task {
   frequency: TaskFrequency;
   priority: TaskPriority;
   completed: boolean;
+  completedAt: string | null; // ISO string, set when the task is completed (older tasks fall back to updatedAt)
   dueDate: string | null;   // ISO string, or null for no due date
-  notificationIds: string[]; 
+  recurrenceNextId: string | null; // for repeating tasks: id of the next occurrence created when this one was completed
+  notificationIds: string[];
   createdAt: string;        // ISO string
   updatedAt: string;        // ISO string
 }

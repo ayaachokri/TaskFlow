@@ -1,127 +1,98 @@
 import React from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator, Dimensions } from 'react-native';
-import { BarChart, PieChart } from 'react-native-chart-kit';
+import { View } from 'react-native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTheme } from '../context/ThemeContext';
 import { useTasks } from '../hooks/useTasks';
-import { getCompletionRate, getWeeklyCompletions, getPriorityBreakdown, getCurrentStreak } from '../utils/stats';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from '../hooks/useTranslation';
 import { AppStackParamList } from '../navigation/types';
+import { TranslationKey } from '../constants/translations';
+import { localeFor } from '../utils/dates';
+import {
+  getCompletionRate, getCurrentStreak, getLongestStreak, getTotalCompleted, getPriorityBreakdown,
+  getDailyCounts, getWeeklyTotals, getCompletedThisMonth,
+} from '../utils/stats';
+import { BarChart, StackedBar } from '../components/charts';
+import { Card, EmptyState, Icon, ProgressRing, Screen, Skeleton, Text, space } from '../design';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'Statistics'>;
 
-const screenWidth = Dimensions.get('window').width;
-
-const PRIORITY_COLORS: Record<string, string> = {
-  high: '#EF4444',
-  medium: '#F59E0B',
-  low: '#10B981',
-};
+const PRIO_LABEL: Record<string, TranslationKey> = { high: 'prioHigh', medium: 'prioMedium', low: 'prioLow' };
 
 export default function StatisticsScreen({ navigation }: Props) {
-  const { theme, isDark } = useTheme();
+  const { palette } = useTheme();
+  const { t, language } = useTranslation();
   const { tasks, loading } = useTasks();
+  const locale = localeFor(language);
 
-  const completionRate = getCompletionRate(tasks);
-  const weekly = getWeeklyCompletions(tasks);
-  const priorityBreakdown = getPriorityBreakdown(tasks).filter((p) => p.count > 0);
-  const streak = getCurrentStreak(tasks);
-
-  const chartConfig = {
-    backgroundGradientFrom: theme.surface,
-    backgroundGradientTo: theme.surface,
-    color: () => theme.primary,
-    labelColor: () => theme.textSecondary,
-    barPercentage: 0.6,
-    decimalPlaces: 0,
-  };
+  const back = { onBack: () => navigation.goBack(), backLabel: t('back') };
 
   if (loading) {
-    return (
-      <View style={[styles.container, styles.centered, { backgroundColor: theme.background }]}>
-        <ActivityIndicator color={theme.primary} />
-      </View>
-    );
+    return <Screen title={t('statistics')} {...back}><View style={{ gap: space.lg }}><Skeleton height={150} /><Skeleton height={200} /></View></Screen>;
+  }
+  if (tasks.length === 0) {
+    return <Screen title={t('statistics')} {...back}><EmptyState icon="chart" title={t('emptyTitle')} body={t('statsEmpty')} color={palette.sky} /></Screen>;
   }
 
+  const rate = getCompletionRate(tasks);
+  const total = getTotalCompleted(tasks);
+  const streak = getCurrentStreak(tasks);
+  const best = getLongestStreak(tasks);
+
+  const daily = getDailyCounts(tasks, 7);
+  const weekly = getWeeklyTotals(tasks, 4);
+  const thisWeek = weekly[3].count;
+  const delta = thisWeek - weekly[2].count;
+  const trend = delta > 0 ? t('trendUp').replace('{n}', String(delta)) : delta < 0 ? t('trendDown').replace('{n}', String(delta)) : t('trendSame');
+
+  const priority = getPriorityBreakdown(tasks);
+  const prioColor: Record<string, string> = { high: palette.coral, medium: palette.sun, low: palette.mint };
+
   return (
-    <ScrollView
-      style={{ backgroundColor: theme.background }}
-      contentContainerStyle={styles.container}
-    >
-      <Pressable onPress={() => navigation.goBack()} style={{ marginBottom: 12 }}>
-        <Text style={{ color: theme.primary }}>← Back</Text>
-      </Pressable>
-
-      <Text style={[styles.title, { color: theme.text }]}>Statistics</Text>
-
-      {tasks.length === 0 ? (
-        <Text style={{ color: theme.textSecondary, marginTop: 40, textAlign: 'center' }}>
-          Complete some tasks to see your stats here.
-        </Text>
-      ) : (
-        <>
-          <View style={styles.summaryRow}>
-            <View style={[styles.summaryCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <Text style={[styles.summaryValue, { color: theme.primary }]}>{completionRate}%</Text>
-              <Text style={{ color: theme.textSecondary, fontSize: 12 }}>Completion Rate</Text>
-            </View>
-            <View style={[styles.summaryCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <Text style={[styles.summaryValue, { color: theme.primary }]}>
-                {streak} {streak === 1 ? 'day' : 'days'}
-              </Text>
-              <Text style={{ color: theme.textSecondary, fontSize: 12 }}>Current Streak</Text>
-            </View>
+    <Screen title={t('statistics')} {...back}>
+      {/* headline: completion ring + last 7 days */}
+      <Card tone="primary" padding={space.xl} style={{ marginBottom: space.xl }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xl }}>
+          <ProgressRing size={110} stroke={13} progress={rate / 100} color={palette.onPrimary} trackColor="rgba(255,255,255,0.25)">
+            <Text variant="h1" tone="onPrimary">{rate}%</Text>
+          </ProgressRing>
+          <View style={{ flex: 1 }}>
+            <Text variant="label" tone="onPrimary">{t('completionRate')}</Text>
+            <Text variant="h2" tone="onPrimary" style={{ marginTop: space.xs }}>{total} {t('tasksDone')}</Text>
+            <Text variant="small" tone="onPrimary" style={{ marginTop: space.xs }}>{trend}</Text>
           </View>
+        </View>
+      </Card>
 
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>This Week</Text>
-          <BarChart
-            data={{
-              labels: weekly.map((d) => d.label),
-              datasets: [{ data: weekly.map((d) => d.count) }],
-            }}
-            width={screenWidth - 40}
-            height={200}
-            fromZero
-            showValuesOnTopOfBars
-            chartConfig={chartConfig}
-            style={styles.chart}
-            yAxisLabel=""
-            yAxisSuffix=""
-          />
+      <View style={{ flexDirection: 'row', gap: space.lg, marginBottom: space.xl }}>
+        <Card tone="sun" style={{ flex: 1 }}>
+          <Icon name="flame" size={22} color={palette.onSticker} filled />
+          <Text variant="display" tone="onSticker" style={{ marginTop: space.xs }}>{streak}</Text>
+          <Text variant="caption" tone="onSticker">{t('currentStreak')}</Text>
+        </Card>
+        <Card tone="lilac" style={{ flex: 1 }}>
+          <Icon name="star" size={22} color={palette.onSticker} filled />
+          <Text variant="display" tone="onSticker" style={{ marginTop: space.xs }}>{best}</Text>
+          <Text variant="caption" tone="onSticker">{t('bestStreak')}</Text>
+        </Card>
+      </View>
 
-          {priorityBreakdown.length > 0 && (
-            <>
-              <Text style={[styles.sectionTitle, { color: theme.text }]}>By Priority</Text>
-              <PieChart
-                data={priorityBreakdown.map((p) => ({
-                  name: p.priority.charAt(0).toUpperCase() + p.priority.slice(1),
-                  population: p.count,
-                  color: PRIORITY_COLORS[p.priority],
-                  legendFontColor: theme.textSecondary,
-                  legendFontSize: 13,
-                }))}
-                width={screenWidth - 40}
-                height={200}
-                chartConfig={chartConfig}
-                accessor="population"
-                backgroundColor="transparent"
-                paddingLeft="8"
-              />
-            </>
-          )}
-        </>
-      )}
-    </ScrollView>
+      <Card style={{ marginBottom: space.xl }}>
+        <Text variant="h3" style={{ marginBottom: space.md }}>{t('last7Days')}</Text>
+        <BarChart data={daily.map((d) => ({ label: d.date.toLocaleDateString(locale, { weekday: 'short' }), value: d.count }))} />
+      </Card>
+
+      <Card style={{ marginBottom: space.xl }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: space.md }}>
+          <Text variant="h3">{t('last4Weeks')}</Text>
+          <Text variant="caption" tone="muted">{t('thisMonth')}: {getCompletedThisMonth(tasks)}</Text>
+        </View>
+        <BarChart height={150} data={weekly.map((w) => ({ label: w.start.toLocaleDateString(locale, { month: 'short', day: 'numeric' }), value: w.count }))} />
+      </Card>
+
+      <Card>
+        <Text variant="h3" style={{ marginBottom: space.lg }}>{t('byPriority')}</Text>
+        <StackedBar segments={priority.map((p) => ({ label: t(PRIO_LABEL[p.priority]), value: p.count, color: prioColor[p.priority] }))} />
+      </Card>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flexGrow: 1, padding: 20, paddingTop: 60, paddingBottom: 60 },
-  centered: { justifyContent: 'center', alignItems: 'center' },
-  title: { fontSize: 22, fontWeight: '700', marginBottom: 20 },
-  summaryRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
-  summaryCard: { flex: 1, borderWidth: 1, borderRadius: 16, padding: 16, alignItems: 'center' },
-  summaryValue: { fontSize: 24, fontWeight: '800' },
-  sectionTitle: { fontSize: 16, fontWeight: '700', marginBottom: 10, marginTop: 8 },
-  chart: { borderRadius: 16, marginBottom: 24 },
-});

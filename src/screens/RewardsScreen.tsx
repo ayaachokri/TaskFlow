@@ -1,116 +1,97 @@
 import React from 'react';
-import { View, Text, FlatList, Pressable, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { Alert, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../context/ThemeContext';
 import { useTasks } from '../hooks/useTasks';
 import { useRewards } from '../hooks/useRewards';
+import { localize } from '../utils/messages';
+import { useTranslation } from '../hooks/useTranslation';
 import { redeemReward } from '../services/rewardService';
 import { Reward } from '../types/reward';
+import { RootStackParamList } from '../navigation/types';
 import { POINTS_PER_TASK } from '../constants/points';
+import { getAchievements } from '../utils/achievements';
+import { effects } from '../services/effects';
+import { getLongestStreak } from '../utils/stats';
 import RewardCard from '../components/RewardCard';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { AppStackParamList } from '../navigation/types';
+import Stamp from '../components/Stamp';
+import { Card, EmptyState, Icon, IconButton, ProgressBar, Screen, Skeleton, Text, space } from '../design';
 
-type Props = NativeStackScreenProps<AppStackParamList, 'Rewards'>;
-
-export default function RewardsScreen({ navigation }: Props) {
-  const { theme } = useTheme();
+export default function RewardsScreen() {
+  const { palette } = useTheme();
+  const { t } = useTranslation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { tasks, loading: tasksLoading } = useTasks();
   const { rewards, loading: rewardsLoading, error } = useRewards();
 
-  const earnedPoints = tasks.filter((t) => t.completed).length * POINTS_PER_TASK;
+  // Same rules as before: points are earned per completed task and spent on redeemed rewards.
+  const totalCompleted = tasks.filter((x) => x.completed).length;
+  const earnedPoints = totalCompleted * POINTS_PER_TASK;
   const spentPoints = rewards.filter((r) => r.redeemed).reduce((sum, r) => sum + r.cost, 0);
   const availablePoints = earnedPoints - spentPoints;
-
+  const level = 1 + Math.floor(earnedPoints / 100);
+  const pointsIntoLevel = earnedPoints % 100;
   const loading = tasksLoading || rewardsLoading;
 
+  const achievements = getAchievements(totalCompleted, getLongestStreak(tasks), rewards.filter((r) => r.redeemed).length);
+  const unlocked = achievements.filter((a) => a.unlocked).length;
+
   async function handleRedeem(reward: Reward) {
-    if (reward.cost > availablePoints) return; // shouldn't be reachable, RewardCard disables it
-    Alert.alert('Redeem reward?', `Spend ${reward.cost} points on "${reward.title}"?`, [
-      { text: 'Cancel', style: 'cancel' },
+    if (reward.cost > availablePoints) return;
+    Alert.alert(t('redeemQ'), t('redeemBody').replace('{cost}', String(reward.cost)).replace('{title}', reward.title), [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Redeem',
+        text: t('redeem'),
         onPress: async () => {
           const { error: redeemError } = await redeemReward(reward.id);
-          if (redeemError) Alert.alert('Error', redeemError);
+          if (redeemError) Alert.alert(t('error'), localize(redeemError, t));
+          else effects.complete();
         },
       },
     ]);
   }
 
-  function handlePress(reward: Reward) {
-    navigation.navigate('AddEditReward', { rewardId: reward.id });
-  }
+  const ordered = [...rewards].sort((a, b) => Number(a.redeemed) - Number(b.redeemed) || a.cost - b.cost);
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <Pressable onPress={() => navigation.goBack()} style={{ marginBottom: 12 }}>
-        <Text style={{ color: theme.primary }}>← Back</Text>
-      </Pressable>
+    <Screen tabbed title={t('rewards')} right={<IconButton icon="plus" label={t('newReward')} onPress={() => navigation.navigate('AddEditReward')} fill={palette.primary} iconColor={palette.onPrimary} />}>
+      <Card tone="sun" padding={space.xl} style={{ marginBottom: space.xxl }}>
+        <Text variant="label" tone="onSticker">{t('availablePoints')}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, marginVertical: space.xs }}>
+          <Icon name="star" size={36} color={palette.onSticker} filled />
+          <Text variant="display" tone="onSticker">{loading ? '–' : availablePoints}</Text>
+        </View>
+        <Text variant="small" tone="onSticker">{t('ptsPerTask').replace('{n}', String(POINTS_PER_TASK))}</Text>
+        <View style={{ marginTop: space.lg }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: space.xs }}>
+            <Text variant="caption" tone="onSticker" style={{ fontFamily: 'DMSans_700Bold' }}>{t('level')} {level}</Text>
+            <Text variant="caption" tone="onSticker">{t('levelProgress').replace('{n}', String(pointsIntoLevel))}</Text>
+          </View>
+          <ProgressBar value={pointsIntoLevel / 100} color={palette.coral} />
+        </View>
+      </Card>
 
-      <Text style={[styles.title, { color: theme.text }]}>Rewards</Text>
-
-      <View style={[styles.balanceCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={{ color: theme.textSecondary, fontSize: 13 }}>Available Points</Text>
-        <Text style={[styles.balance, { color: theme.primary }]}>{availablePoints}</Text>
-        <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 2 }}>
-          {POINTS_PER_TASK} pts per completed task
-        </Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: space.lg }}>
+        <Text variant="h2">{t('stamps')}</Text>
+        <Text variant="caption" tone="muted">{t('stampsUnlocked').replace('{n}', String(unlocked)).replace('{m}', String(achievements.length))}</Text>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: space.lg }}>
+        {achievements.map((a, i) => <Stamp key={a.id} achievement={a} index={i} />)}
       </View>
 
+      <Text variant="h2" style={{ marginBottom: space.lg }}>{t('wishlist')}</Text>
       {loading ? (
-        <ActivityIndicator color={theme.primary} style={{ marginTop: 40 }} />
+        <View style={{ gap: space.md }}><Skeleton height={110} /><Skeleton height={110} /></View>
       ) : error ? (
-        <Text style={{ color: '#EF4444', textAlign: 'center', marginTop: 40 }}>{error}</Text>
+        <Card tone="coral"><Text tone="onSticker">{error}</Text></Card>
+      ) : ordered.length === 0 ? (
+        <EmptyState icon="gift" title={t('rewardsEmptyTitle')} body={t('rewardsEmptyBody')} actionLabel={t('newReward')} onAction={() => navigation.navigate('AddEditReward')} color={palette.lilac} />
       ) : (
-        <FlatList
-          data={rewards}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingBottom: 100 }}
-          renderItem={({ item }) => (
-            <RewardCard
-              reward={item}
-              affordable={item.cost <= availablePoints}
-              onPress={handlePress}
-              onRedeem={handleRedeem}
-            />
-          )}
-          ListEmptyComponent={
-            <Text style={{ color: theme.textSecondary, textAlign: 'center', marginTop: 40 }}>
-              Tap + to create your first reward.
-            </Text>
-          }
-        />
+        ordered.map((r) => (
+          <RewardCard key={r.id} reward={r} availablePoints={availablePoints} onPress={(x) => navigation.navigate('AddEditReward', { rewardId: x.id })} onRedeem={handleRedeem} />
+        ))
       )}
-
-      <Pressable
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-        onPress={() => navigation.navigate('AddEditReward')}
-      >
-        <Text style={styles.fabText}>+</Text>
-      </Pressable>
-    </View>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, paddingTop: 60 },
-  title: { fontSize: 22, fontWeight: '700', marginBottom: 16 },
-  balanceCard: { borderWidth: 1, borderRadius: 16, padding: 18, marginBottom: 20, alignItems: 'center' },
-  balance: { fontSize: 36, fontWeight: '800', marginTop: 4 },
-  fab: {
-    position: 'absolute',
-    right: 24,
-    bottom: 32,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-  },
-  fabText: { color: '#fff', fontSize: 28, lineHeight: 30 },
-});

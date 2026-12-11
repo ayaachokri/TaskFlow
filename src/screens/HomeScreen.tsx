@@ -1,165 +1,185 @@
-import React, { useState } from 'react';
-import { View, Text, FlatList, Pressable, StyleSheet, ActivityIndicator, Alert } from 'react-native';
-import { useTheme } from '../context/ThemeContext';
+import React, { useMemo, useState } from 'react';
+import { ScrollView, SectionList, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { useTasks } from '../hooks/useTasks';
-import { logoutUser } from '../services/authService';
-import { toggleTaskCompletion, deleteTask } from '../services/taskservice';
-import { Task, PRIORITY_ORDER } from '../types/task';
-import TaskCard from '../components/TaskCard';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { AppStackParamList } from '../navigation/types';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { localize } from '../utils/messages';
 import { useTranslation } from '../hooks/useTranslation';
+import { useTaskActions } from '../hooks/useTaskActions';
+import { Task } from '../types/task';
+import { RootStackParamList } from '../navigation/types';
+import { TranslationKey } from '../constants/translations';
+import { getCurrentStreak } from '../utils/stats';
+import { localeFor } from '../utils/dates';
+import { buildSections, TaskBucket, TaskFilter, TaskSection, TaskSort, todayProgress } from '../utils/taskGroups';
+import TaskCard from '../components/TaskCard';
+import { Card, Chip, EmptyState, Icon, IconButton, ProgressRing, Screen, Skeleton, Sticker, Text, withAlpha, space, BORDER } from '../design';
 
-type Props = NativeStackScreenProps<AppStackParamList, 'Home'>;
+const FILTERS: { id: TaskFilter; label: TranslationKey }[] = [
+  { id: 'all', label: 'filterAll' },
+  { id: 'today', label: 'filterToday' },
+  { id: 'upcoming', label: 'filterUpcoming' },
+  { id: 'anytime', label: 'filterAnytime' },
+  { id: 'done', label: 'filterDone' },
+];
 
-export default function HomeScreen({ navigation }: Props) {
-  const { theme } = useTheme();
+const BUCKET_LABEL: Record<TaskBucket, TranslationKey> = {
+  overdue: 'overdue',
+  today: 'filterToday',
+  upcoming: 'filterUpcoming',
+  anytime: 'filterAnytime',
+  done: 'filterDone',
+};
+
+export default function HomeScreen() {
+  const { palette } = useTheme();
   const { user } = useAuth();
+  const { t, language } = useTranslation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { tasks, loading, error } = useTasks();
-  const [loggingOut, setLoggingOut] = useState(false);
-  const insets = useSafeAreaInsets();
-  const { t } = useTranslation();
+  const [filter, setFilter] = useState<TaskFilter>('all');
+  const [sort, setSort] = useState<TaskSort>('priority');
 
-  const sorted = [...tasks].sort((a, b) => {
-    if (a.completed !== b.completed) return a.completed ? 1 : -1;
-    return PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
-  });
+  const { done, total } = useMemo(() => todayProgress(tasks), [tasks]);
+  const streak = useMemo(() => getCurrentStreak(tasks), [tasks]);
+  const sections = useMemo(() => buildSections(tasks, filter, sort), [tasks, filter, sort]);
 
-  async function handleToggle(task: Task) {
-    const { error: toggleError } = await toggleTaskCompletion(task.id, !task.completed, task.notificationIds);
-    if (toggleError) Alert.alert('Error', toggleError);
-  }
+  const bucketColor: Record<TaskBucket, string> = {
+    overdue: palette.coral,
+    today: palette.primary,
+    upcoming: palette.sky,
+    anytime: palette.lilac,
+    done: palette.mint,
+  };
 
-  function handlePress(task: Task) {
-    navigation.navigate('AddEditTask', { taskId: task.id });
-  }
+  const { handleToggle, handlePress, handleDelete } = useTaskActions();
 
-  function handleDelete(task: Task) {
-    Alert.alert('Delete task?', `"${task.title}" will be permanently removed.`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          const { error: deleteError } = await deleteTask(task.id, task.notificationIds);
-          if (deleteError) Alert.alert('Error', deleteError);
-        },
-      },
-    ]);
-  }
+  // ---- header copy ----
+  const hour = new Date().getHours();
+  const greeting = t(hour < 5 ? 'goodNight' : hour < 12 ? 'goodMorning' : hour < 18 ? 'goodAfternoon' : 'goodEvening');
+  const firstName = (user?.displayName || '').trim().split(' ')[0];
+  const dateLine = new Date().toLocaleDateString(localeFor(language), { weekday: 'long', month: 'long', day: 'numeric' });
 
-  async function handleLogout() {
-    setLoggingOut(true);
-    await logoutUser();
-    setLoggingOut(false);
-  }
+  const left = total - done;
+  const motivation =
+    total === 0 ? t('motivEmpty')
+    : left === 0 ? t('motivAllDone')
+    : left === 1 ? t('motivOneLeft')
+    : streak >= 3 ? t('motivStreak')
+    : t('motivLeft').replace('{n}', String(left));
 
-  const completedCount = tasks.filter((t) => t.completed).length;
-
-  return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: theme.text }]}>
-          {t('welcome')}, {user?.displayName || 'there'}
-        </Text>
-        <Text style={{ color: theme.textSecondary, marginTop: 2 }}>
-          {tasks.length === 0
-            ? t('noTasksYet')
-            : `${completedCount} / ${tasks.length} ${t('completed')}`}
-        </Text>
+  const header = (
+    <View>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: space.lg }}>
+        <View style={{ flex: 1, paddingRight: space.md }}>
+          <Text variant="label" tone="muted">{dateLine}</Text>
+          <Text variant="h1" accessibilityRole="header" style={{ marginTop: space.xs }}>
+            {greeting}{firstName ? `, ${firstName}` : ''}
+          </Text>
+        </View>
+        <IconButton icon="sliders" label={t('settings')} onPress={() => navigation.navigate('Settings')} />
       </View>
 
-      {loading ? (
-        <ActivityIndicator color={theme.primary} style={{ marginTop: 40 }} />
-      ) : error ? (
-        <Text style={[styles.errorText]}>{error}</Text>
-      ) : (
-        <FlatList
-          data={sorted}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingBottom: 140 }}
-          renderItem={({ item }) => (
-            <TaskCard task={item} onToggle={handleToggle} onPress={handlePress} onDelete={handleDelete} />
-          )}
-          ListEmptyComponent={
-            <Text style={{ color: theme.textSecondary, textAlign: 'center', marginTop: 40 }}>
-              Tap + to add your first task.
-            </Text>
-          }
-          extraData={tasks}
-        />
-      )}
+      <Card tone="primary" padding={space.lg} style={{ marginBottom: space.xl }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
+          <ProgressRing
+            size={112}
+            stroke={13}
+            progress={total === 0 ? 0 : done / total}
+            color={palette.onPrimary}
+            trackColor={withAlpha(palette.onPrimary, 0.25)}
+          >
+            <Text variant="h1" tone="onPrimary">{total === 0 ? '–' : `${done}/${total}`}</Text>
+            <Text variant="caption" tone="onPrimary">{total === 0 ? t('nothingPlanned') : t('doneToday')}</Text>
+          </ProgressRing>
 
-      <View
-        style={[
-          styles.bottomBar,
-          { backgroundColor: theme.surface, borderColor: theme.border, paddingBottom: insets.bottom + 12 },
-        ]}
+          <View style={{ flex: 1, gap: space.md }}>
+            <Text variant="h3" tone="onPrimary">{motivation}</Text>
+            {streak > 0 && (
+              <Sticker
+                fill={palette.sun}
+                borderRadius={999}
+                offset={3}
+                style={{ alignSelf: 'flex-start' }}
+                faceStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, paddingVertical: 6 }}
+              >
+                <Icon name="flame" size={16} color={palette.onSticker} filled />
+                <Text variant="caption" tone="onSticker" style={{ fontFamily: 'DMSans_700Bold' }}>
+                  {t('streakDays').replace('{n}', String(streak))}
+                </Text>
+              </Sticker>
+            )}
+          </View>
+        </View>
+      </Card>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginHorizontal: -space.xl }}
+        contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: space.sm, gap: space.sm, alignItems: 'center' }}
       >
-        <Pressable onPress={() => navigation.navigate('Statistics')} style={styles.bottomBarButton} hitSlop={10}>
-          <Text style={styles.bottomBarIcon}>📊</Text>
-          <Text style={[styles.bottomBarLabel, { color: theme.textSecondary }]}>Stats</Text>
-        </Pressable>
-
-        <Pressable onPress={() => navigation.navigate('Account')} style={styles.bottomBarButton} hitSlop={6}>
-          <Text style={styles.bottomBarIcon}>👤</Text>
-          <Text style={[styles.bottomBarLabel, { color: theme.textSecondary }]}>{t('account')}</Text>
-        </Pressable>
-
-        <Pressable
-          style={[styles.fab, { backgroundColor: theme.primary }]}
-          onPress={() => navigation.navigate('AddEditTask')}
-        >
-          <Text style={styles.fabText}>+</Text>
-        </Pressable>
-
-        <Pressable onPress={() => navigation.navigate('Settings')} style={styles.bottomBarButton} hitSlop={6}>
-          <Text style={styles.bottomBarIcon}>⚙️</Text>
-          <Text style={[styles.bottomBarLabel, { color: theme.textSecondary }]}>{t('settings')}</Text>
-        </Pressable>
-
-        <Pressable onPress={() => navigation.navigate('Rewards')} style={styles.bottomBarButton} hitSlop={10}>
-          <Text style={styles.bottomBarIcon}>🎁</Text>
-          <Text style={[styles.bottomBarLabel, { color: theme.textSecondary }]}>Rewards</Text>
-        </Pressable>
-      </View>
+        {FILTERS.map((f) => (
+          <Chip key={f.id} label={t(f.label)} selected={filter === f.id} onPress={() => setFilter(f.id)} />
+        ))}
+        <Chip
+          icon="filter"
+          label={`${t('sortBy')}: ${t(sort === 'priority' ? 'sortPriority' : 'sortDue')}`}
+          color={palette.sun}
+          selected
+          onPress={() => setSort(sort === 'priority' ? 'due' : 'priority')}
+        />
+      </ScrollView>
     </View>
   );
-}
 
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, paddingTop: 60 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 },
-  title: { fontSize: 22, fontWeight: '700' },
-  errorText: { color: '#EF4444', textAlign: 'center', marginTop: 40 },
-  bottomBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    borderTopWidth: 1,
-    paddingTop: 12,
-  },
-  bottomBarButton: { alignItems: 'center', width: 52 },
-  bottomBarIcon: { fontSize: 20 },
-  bottomBarLabel: { fontSize: 10, marginTop: 2 },
-  fab: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-    marginTop: -20,
-  },
-  fabText: { color: '#fff', fontSize: 28, lineHeight: 30 },
-});
+  const showHeaders = filter === 'all' || sections.length > 1;
+
+  let empty: React.ReactElement | null = null;
+  if (loading) {
+    empty = (
+      <View style={{ gap: space.md, marginTop: space.lg }}>
+        <Skeleton /><Skeleton /><Skeleton />
+      </View>
+    );
+  } else if (error) {
+    empty = (
+      <Card tone="coral" style={{ marginTop: space.lg }}>
+        <Text tone="onSticker">{localize(error, t)}</Text>
+      </Card>
+    );
+  } else if (tasks.length === 0) {
+    empty = (
+      <EmptyState icon="sparkle" title={t('emptyTitle')} body={t('emptyBody')} actionLabel={t('addTask')} onAction={() => navigation.navigate('AddEditTask')} />
+    );
+  } else {
+    empty = <EmptyState icon="filter" title={t('emptyFilteredTitle')} body={t('emptyFilteredBody')} color={palette.sky} />;
+  }
+
+  return (
+    <Screen tabbed scroll={false}>
+      <SectionList<Task, TaskSection>
+        sections={loading || error ? [] : sections}
+        keyExtractor={(item) => item.id}
+        showsVerticalScrollIndicator={false}
+        stickySectionHeadersEnabled={false}
+        contentContainerStyle={{ paddingBottom: space.xl }}
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
+        renderSectionHeader={({ section }) =>
+          showHeaders ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.lg, marginBottom: space.md }}>
+              <View style={{ width: 12, height: 12, borderRadius: 4, borderWidth: BORDER, borderColor: palette.ink, backgroundColor: bucketColor[section.bucket] }} />
+              <Text variant="label" tone="muted">{t(BUCKET_LABEL[section.bucket])} · {section.data.length}</Text>
+            </View>
+          ) : null
+        }
+        renderItem={({ item }) => (
+          <TaskCard task={item} onToggle={handleToggle} onPress={handlePress} onDelete={handleDelete} />
+        )}
+      />
+    </Screen>
+  );
+}
