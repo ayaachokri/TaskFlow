@@ -2,15 +2,15 @@
 
 ### Turn your plans into progress. One task at a time.
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-2E8B57?style=for-the-badge&labelColor=182C25](https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-2E8B57?style=for-the-badge\&labelColor=182C25)" />
-&#x20; \<img src="[https://img.shields.io/badge/PLATFORM-ANDROID-9ACD66?style=for-the-badge&labelColor=182C25](https://img.shields.io/badge/PLATFORM-ANDROID-9ACD66?style=for-the-badge\&labelColor=182C25)" />
-&#x20; \<img src="[https://img.shields.io/badge/LICENSE-MIT-F4D35E?style=for-the-badge&labelColor=182C25](https://img.shields.io/badge/LICENSE-MIT-F4D35E?style=for-the-badge\&labelColor=182C25)" />
-\</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-2E8B57?style=for-the-badge&labelColor=182C25" />
+  <img src="https://img.shields.io/badge/PLATFORM-ANDROID-9ACD66?style=for-the-badge&labelColor=182C25" />
+  <img src="https://img.shields.io/badge/LICENSE-MIT-F4D35E?style=for-the-badge&labelColor=182C25" />
+</p>
 
-\<p align="center">
-&#x20; \<em>A little organization, a little motivation, and a whole lot of progress.\</em>
-\</p>
+<p align="center">
+  <em>A little organization, a little motivation, and a whole lot of progress.</em>
+</p>
 
 ---
 
@@ -28,17 +28,17 @@ Whether it's a small daily task or a long-term goal, TaskFlow helps turn intenti
 
 ## ✨ Features
 
-| Feature                  | Description                                              |
-| :----------------------- | :------------------------------------------------------- |
-| 📅 **Daily Planning**    | Organize everyday activities and priorities.             |
-| 🗓️ **Weekly Planning**  | Keep track of responsibilities throughout the week.      |
-| 🗓️ **Monthly Planning** | Manage longer-term tasks and objectives.                 |
-| 🎯 **Task Management**   | Create, edit, organize, and complete tasks.              |
-| 🏆 **Rewards System**    | Stay motivated through a personalized reward experience. |
-| 📊 **Statistics**        | Visualize productivity and monitor progress.             |
-| 🔔 **Smart Reminders**   | Get reminders about upcoming tasks.                      |
-| 👤 **User Profiles**     | Manage personal information and preferences.             |
-| 🔐 **Authentication**    | Secure account registration and login.                   |
+| Feature | Description |
+|:--|:--|
+| 📅 **Daily Planning** | Organize everyday activities and priorities. |
+| 🗓️ **Weekly Planning** | Keep track of responsibilities throughout the week. |
+| 🗓️ **Monthly Planning** | Manage longer-term tasks and objectives. |
+| 🎯 **Task Management** | Create, edit, organize, and complete tasks. |
+| 🏆 **Rewards System** | Stay motivated through a personalized reward experience. |
+| 📊 **Statistics** | Visualize productivity and monitor progress. |
+| 🔔 **Smart Reminders** | Get reminders about upcoming tasks. |
+| 👤 **User Profiles** | Manage personal information and preferences. |
+| 🔐 **Authentication** | Secure account registration and login. |
 
 ---
 
@@ -60,19 +60,23 @@ The goal is to create an application users actually enjoy opening every day.
 
 ## 🛠️ Tech Stack
 
-\<p align="left">   \<img src="[https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB](https://img.shields.io/badge/React_Native-20232A?style=for-the-badge\&logo=react\&logoColor=61DAFB)" />   \<img src="[https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge\&logo=firebase\&logoColor=black)" />   \<img src="[https://img.shields.io/badge/Android_Studio-3DDC84?style=for-the-badge&logo=androidstudio&logoColor=white](https://img.shields.io/badge/Android_Studio-3DDC84?style=for-the-badge\&logo=androidstudio\&logoColor=white)" /> \</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" />
+  <img src="https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" />
+  <img src="https://img.shields.io/badge/Android_Studio-3DDC84?style=for-the-badge&logo=androidstudio&logoColor=white" />
+</p>
 
-| Technology     | Purpose                             |
-| :------------- | :---------------------------------- |
-| React Native   | Cross-platform mobile development   |
-| Firebase       | Backend services and authentication |
-| Android Studio | Android development and testing     |
+| Technology | Purpose |
+|:--|:--|
+| React Native | Cross-platform mobile development |
+| Firebase | Backend services and authentication |
+| Android Studio | Android development and testing |
 
 ---
 
 ## 📱 Application Screens
 
-The application is organized around the following experiences:
+The application includes the following experiences:
 
 - 🔐 Login & Registration
 - 🏠 Home Dashboard
@@ -84,15 +88,16 @@ The application is organized around the following experiences:
 
 ### Screenshots
 
-*Add your application screenshots here.*
-
-\<p align="center">   \<img src="assets/screenshots/home.png" width="23%" alt="Home screen" />   \<img src="assets/screenshots/tasks.png" width="23%" alt="Tasks screen" />   \<img src="assets/screenshots/statistics.png" width="23%" alt="Statistics screen" />   \<img src="assets/screenshots/profile.png" width="23%" alt="Profile screen" /> \</p>
+<p align="center">
+  <img src="assets/screenshots/home.png" width="23%" alt="Home screen" />
+  <img src="assets/screenshots/tasks.png" width="23%" alt="Tasks screen" />
+  <img src="assets/screenshots/statistics.png" width="23%" alt="Statistics screen" />
+  <img src="assets/screenshots/profile.png" width="23%" alt="Profile screen" />
+</p>
 
 ---
 
 ## 🚀 Getting Started
-
-Follow these steps to run TaskFlow locally.
 
 ### Prerequisites
 
@@ -164,12 +169,16 @@ It's not about doing everything at once. It's about making everyday responsibili
 
 Computer Science Student | Mobile Development | Software Engineering
 
-\<p align="left">   \<a href="[https://github.com/aya2521](https://github.com/aya2521)">     \<img src="[https://img.shields.io/badge/GitHub-aya2521-182C25?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-aya2521-182C25?style=for-the-badge\&logo=github)" />   \</a> \</p>
+<p align="center">
+  <a href="https://github.com/aya2521">
+    <img src="https://img.shields.io/badge/GitHub-aya2521-182C25?style=for-the-badge&logo=github" />
+  </a>
+</p>
 
 ---
 
-\<p align="center">
-&#x20; \<strong>Made with ♡, a little creativity, and lots of ☕\</strong>
-&#x20; \<br/>
-&#x20; \<sub>TaskFlow — Make every little step count. ✦\</sub>
-\</p>
+<p align="center">
+  <strong>Made with ♡, a little creativity, and lots of ☕</strong>
+  <br/>
+  <sub>TaskFlow — Make every little step count. ✦</sub>
+</p>
