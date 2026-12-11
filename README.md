@@ -86,16 +86,6 @@ The application includes the following experiences:
 - 🏆 Rewards
 - ⚙️ Settings
 
-### Screenshots
-
-<p align="center">
-  <img src="assets/screenshots/home.png" width="23%" alt="Home screen" />
-  <img src="assets/screenshots/tasks.png" width="23%" alt="Tasks screen" />
-  <img src="assets/screenshots/statistics.png" width="23%" alt="Statistics screen" />
-  <img src="assets/screenshots/profile.png" width="23%" alt="Profile screen" />
-</p>
-
----
 
 ## 🚀 Getting Started
 
@@ -112,7 +102,7 @@ The application includes the following experiences:
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/aya2521/TaskFlow.git
+git clone https://github.com/ayaachokri/TaskFlow.git
 ```
 
 **2. Navigate to the project directory**
@@ -170,7 +160,7 @@ It's not about doing everything at once. It's about making everyday responsibili
 Computer Science Student | Mobile Development | Software Engineering
 
 <p align="center">
-  <a href="https://github.com/aya2521">
+  <a href="https://github.com/ayaachokri">
     <img src="https://img.shields.io/badge/GitHub-aya2521-182C25?style=for-the-badge&logo=github" />
   </a>
 </p>
