@@ -41,3 +41,6 @@ Tagline, Little Sprout, lighter progress card, 7-day strip, search and categorie
 
 ## Garden
 Five growth stages and five unlockable plants derived from completed tasks; planted choices saved in settings. Type check and logic tests only.
+
+## Pixel art
+Sprout in empty states, Golden Bloom on achievements, garden growth animation (respects reduce motion), optional seasonal decoration.

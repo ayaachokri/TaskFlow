@@ -15,3 +15,6 @@ export const unlocked = (id: PlantId, points: number, best: number) => {
   const p = PLANTS.find((x) => x.id === id)!;
   return (p.need === 'points' ? points : best) >= p.target;
 };
+
+/** Northern-hemisphere season, by month. */
+export const seasonOf = (d: Date) => (['winter', 'spring', 'summer', 'autumn'] as const)[Math.floor(((d.getMonth() + 1) % 12) / 3)];

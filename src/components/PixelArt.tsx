@@ -14,6 +14,11 @@ export const ART: Record<string, string[]> = {
   sunflower: ['..YYYY..', '.YYBBYY.', '.YYBBYY.', '..YYYY..', '...S....', '.LLS....', '...SLL..', '...S....'],
   butterfly: ['........', 'VV....VV', 'VVVBBVVV', 'VYVBBVYV', '.VVBBVV.', '..VBBV..', '........', '........'],
   tree: ['..LLLL..', '.LLLLLL.', 'LLLLLLLL', 'LLLLLLLL', '.LLBBLL.', '...BB...', '...BB...', '..BBBB..'],
+  goldenBloom: ['..YYYY..', '.YYYYYY.', 'YYYBBYYY', 'YYYBBYYY', '.YYYYYY.', '..YYYY..', '.LLSS...', '...SSLL.'],
+  spring: ['........', '.PP..PP.', 'PPYPPPYP', '.PP..PP.', '..S...S.', '.LS...SL', '..S...S.', '........'],
+  summer: ['Y..YY..Y', '.Y....Y.', '..YYYY..', 'Y.YYYY.Y', 'Y.YYYY.Y', '..YYYY..', '.Y....Y.', 'Y..YY..Y'],
+  autumn: ['....PP..', '..PPPPP.', '.PPPBPPP', 'PPPBPPPP', 'PPBPPPP.', '.BPPPP..', '.B......', 'B.......'],
+  winter: ['...VV...', 'V..VV..V', '.V.VV.V.', 'VVVVVVVV', 'VVVVVVVV', '.V.VV.V.', 'V..VV..V', '...VV...'],
 };
 
 export default function PixelArt({ name, pixel = 5 }: { name: string; pixel?: number }) {

@@ -1,5 +1,6 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, View } from 'react-native';
+import { useReduceMotion } from '../hooks/useReduceMotion';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { useAuth } from '../context/AuthContext';
@@ -8,7 +9,7 @@ import { useTasks } from '../hooks/useTasks';
 import { useTranslation } from '../hooks/useTranslation';
 import { updateSettings } from '../services/settingsService';
 import { getLongestStreak, getTotalCompleted } from '../utils/stats';
-import { PLANTS, STAGES, stageFor, unlocked } from '../utils/garden';
+import { PLANTS, STAGES, stageFor, unlocked, seasonOf } from '../utils/garden';
 import PixelArt from '../components/PixelArt';
 import { Card, Chip, ProgressBar, Screen, Text } from '../design';
 import { space } from '../design/tokens';
@@ -21,16 +22,27 @@ export default function GardenScreen({ navigation }: NativeStackScreenProps<Root
   const points = getTotalCompleted(history);
   const best = getLongestStreak(history);
   const stage = stageFor(points);
+  const reduce = useReduceMotion();
+  const grow = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (reduce) return grow.setValue(1);
+    grow.setValue(0.6);
+    Animated.spring(grow, { toValue: 1, friction: 5, useNativeDriver: true }).start();
+  }, [stage, reduce, grow]);
+  const seasonal = settings.gardenSeasonal !== false;
   const next = STAGES[stage + 1];
   const planted = settings.gardenItems ?? [];
   const onHome = settings.gardenOnHome !== false;
-  const save = (change: { gardenItems?: string[]; gardenOnHome?: boolean }) => user && updateSettings(user.uid, change);
+  const save = (change: { gardenItems?: string[]; gardenOnHome?: boolean; gardenSeasonal?: boolean }) => user && updateSettings(user.uid, change);
 
   return (
     <Screen title={t('garden')} onBack={() => navigation.goBack()} backLabel={t('back')}>
       <Card style={{ marginBottom: space.xl }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'center', gap: space.md, marginBottom: space.lg }}>
-          <PixelArt name={`stage${stage}`} pixel={10} />
+          <Animated.View style={{ transform: [{ scale: grow }] }}>
+            <PixelArt name={`stage${stage}`} pixel={10} />
+          </Animated.View>
+          {seasonal && <PixelArt name={seasonOf(new Date())} pixel={5} />}
           {PLANTS.filter((p) => planted.includes(p.id) && unlocked(p.id, points, best)).map((p) => (
             <PixelArt key={p.id} name={p.id} pixel={6} />
           ))}
@@ -63,8 +75,9 @@ export default function GardenScreen({ navigation }: NativeStackScreenProps<Root
         );
       })}
 
-      <View style={{ flexDirection: 'row' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         <Chip label={t('gardenOnHome')} selected={onHome} onPress={() => save({ gardenOnHome: !onHome })} />
+        <Chip label={t('seasonal')} selected={seasonal} onPress={() => save({ gardenSeasonal: !seasonal })} />
       </View>
     </Screen>
   );

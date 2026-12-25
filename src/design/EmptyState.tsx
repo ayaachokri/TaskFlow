@@ -1,11 +1,12 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated } from 'react-native';
+import { Animated, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import Button from './Button';
 import Icon, { IconName } from './Icon';
 import Sticker from './Sticker';
 import Text from './Text';
+import PixelArt from '../components/PixelArt';
 import { space } from './tokens';
 
 interface Props {
@@ -29,6 +30,7 @@ export default function EmptyState({ icon, title, body, actionLabel, onAction, c
       <Sticker fill={color ?? palette.sun} borderRadius={48} offset={5} faceStyle={{ width: 96, height: 96, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={40} color={palette.onSticker} />
       </Sticker>
+      <View style={{ marginTop: space.lg }}><PixelArt name="stage1" /></View>
       <Text variant="h2" style={{ marginTop: space.xl, textAlign: 'center' }}>{title}</Text>
       {!!body && <Text tone="muted" style={{ marginTop: space.sm, textAlign: 'center' }}>{body}</Text>}
       {!!actionLabel && !!onAction && <Button label={actionLabel} onPress={onAction} size="md" style={{ marginTop: space.xl }} />}
