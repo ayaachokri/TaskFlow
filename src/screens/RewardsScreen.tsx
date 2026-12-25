@@ -20,9 +20,9 @@ import { Card, EmptyState, Icon, IconButton, ProgressBar, Screen, Skeleton, Text
 
 export default function RewardsScreen() {
   const { palette } = useTheme();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { tasks, loading: tasksLoading } = useTasks();
+  const { history: tasks, loading: tasksLoading } = useTasks();
   const { rewards, loading: rewardsLoading, error } = useRewards();
 
   // Same rules as before: points are earned per completed task and spent on redeemed rewards.
@@ -36,6 +36,12 @@ export default function RewardsScreen() {
 
   const achievements = getAchievements(totalCompleted, getLongestStreak(tasks), rewards.filter((r) => r.redeemed).length);
   const unlocked = achievements.filter((a) => a.unlocked).length;
+
+  const recent = tasks
+    .filter((x) => x.completed)
+    .map((x) => ({ id: x.id, title: x.title, at: new Date(x.completedAt ?? x.updatedAt) }))
+    .sort((a, b) => b.at.getTime() - a.at.getTime())
+    .slice(0, 10);
 
   async function handleRedeem(reward: Reward) {
     if (reward.cost > availablePoints) return;
@@ -91,6 +97,21 @@ export default function RewardsScreen() {
         ordered.map((r) => (
           <RewardCard key={r.id} reward={r} availablePoints={availablePoints} onPress={(x) => navigation.navigate('AddEditReward', { rewardId: x.id })} onRedeem={handleRedeem} />
         ))
+      )}
+
+      {recent.length > 0 && (
+        <View style={{ marginTop: space.xl }}>
+          <Text variant="h2" style={{ marginBottom: space.md }}>{t('pointsHistory')}</Text>
+          {recent.map((x) => (
+            <View key={x.id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md, paddingVertical: space.sm }}>
+              <View style={{ flex: 1 }}>
+                <Text>{x.title}</Text>
+                <Text variant="caption" tone="muted">{x.at.toLocaleDateString(language)}</Text>
+              </View>
+              <Text style={{ fontFamily: 'DMSans_700Bold' }}>+{POINTS_PER_TASK}</Text>
+            </View>
+          ))}
+        </View>
       )}
     </Screen>
   );

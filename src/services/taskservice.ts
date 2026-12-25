@@ -31,6 +31,7 @@ function toTask(id: string, data: any): Task {
     frequency: data.frequency,
     priority: data.priority,
     completed: data.completed ?? false,
+    archived: data.archived === true,
     completedAt: (data.completedAt as Timestamp)?.toDate?.().toISOString() ?? null,
     dueDate: data.dueDate ?? null,
     recurrenceNextId: data.recurrenceNextId ?? null,
@@ -200,7 +201,11 @@ export async function toggleTaskCompletion(
 
 export async function deleteTask(taskId: string): Promise<{ error: string | null }> {
   try {
-    await deleteDoc(doc(db, TASKS_COLLECTION, taskId));
+    const ref = doc(db, TASKS_COLLECTION, taskId);
+    const snap = await getDoc(ref);
+    // A completed task is only hidden, so its points, streaks and stats are kept.
+    if (snap.data()?.completed === true) await updateDoc(ref, { archived: true, updatedAt: serverTimestamp() });
+    else await deleteDoc(ref);
     return { error: null };
   } catch (err) {
     console.error('deleteTask error:', err);

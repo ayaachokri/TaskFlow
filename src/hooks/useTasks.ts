@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { subscribeToTasks } from '../services/taskservice';
 import { Task } from '../types/task';
 
 interface UseTasksResult {
+  history: Task[]; // includes deleted completed tasks: use for points, achievements and stats
   tasks: Task[];
   loading: boolean;
   error: string | null;
@@ -11,7 +12,7 @@ interface UseTasksResult {
 
 export function useTasks(): UseTasksResult {
   const { user } = useAuth();
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [history, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,5 +40,7 @@ export function useTasks(): UseTasksResult {
     return unsubscribe; // detach listener when Home unmounts or user changes
   }, [user]);
 
-  return { tasks, loading, error };
+  const tasks = useMemo(() => history.filter((t) => !t.archived), [history]);
+
+  return { tasks, history, loading, error };
 }

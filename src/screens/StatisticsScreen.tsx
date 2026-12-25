@@ -21,7 +21,7 @@ const PRIO_LABEL: Record<string, TranslationKey> = { high: 'prioHigh', medium: '
 export default function StatisticsScreen({ navigation }: Props) {
   const { palette } = useTheme();
   const { t, language } = useTranslation();
-  const { tasks, loading } = useTasks();
+  const { history: tasks, loading } = useTasks();
   const locale = localeFor(language);
 
   const back = { onBack: () => navigation.goBack(), backLabel: t('back') };

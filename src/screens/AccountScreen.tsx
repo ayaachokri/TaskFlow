@@ -36,7 +36,7 @@ export default function AccountScreen() {
   const { user } = useAuth();
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { tasks } = useTasks();
+  const { history: tasks } = useTasks();
   const { rewards } = useRewards();
 
   const totalCompleted = getTotalCompleted(tasks);

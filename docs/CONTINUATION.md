@@ -9,3 +9,6 @@ Limits: Android may delay inexact alarms; reminders for changes made on another 
 2. Add Firestore security rules to the repo (none included) and check the console's rules.
 3. Tasks: categories (optional field, no migration), search/filter/sort review, offline saves that wait forever.
 4. Planning, statistics, UI review of every screen; then device testing and README roadmap.
+
+## Phase 2 (part 1)
+Deleting a completed task now sets `archived: true` instead of removing it, so points, streaks and stats are kept. Rewards shows the last 10 completions. Type check only; not tested against Firebase or on a device. Left: weekly streaks, more milestones.

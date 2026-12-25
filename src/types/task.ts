@@ -13,6 +13,7 @@ export interface Task {
   dueDate: string | null;   // ISO string, or null for no due date
   recurrenceNextId: string | null; // for repeating tasks: id of the next occurrence created when this one was completed
   notificationIds: string[];
+  archived?: boolean;       // deleted after completion: hidden from lists, still counts for points
   createdAt: string;        // ISO string
   updatedAt: string;        // ISO string
 }

@@ -38,12 +38,12 @@ export default function HomeScreen() {
   const { user } = useAuth();
   const { t, language } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { tasks, loading, error } = useTasks();
+  const { tasks, history, loading, error } = useTasks();
   const [filter, setFilter] = useState<TaskFilter>('all');
   const [sort, setSort] = useState<TaskSort>('priority');
 
   const { done, total } = useMemo(() => todayProgress(tasks), [tasks]);
-  const streak = useMemo(() => getCurrentStreak(tasks), [tasks]);
+  const streak = useMemo(() => getCurrentStreak(history), [history]);
   const sections = useMemo(() => buildSections(tasks, filter, sort), [tasks, filter, sort]);
 
   const bucketColor: Record<TaskBucket, string> = {

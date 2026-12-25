@@ -36,7 +36,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
-  const { tasks, loading: tasksLoading } = useTasks();
+  const { history: tasks, loading: tasksLoading } = useTasks();
   const { rewards, loading: rewardsLoading } = useRewards();
 
   const [queue, setQueue] = useState<CelebrationItem[]>([]);
