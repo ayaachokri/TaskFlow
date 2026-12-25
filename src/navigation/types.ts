@@ -13,6 +13,7 @@ export type AppStackParamList = {
   AddEditReward: { rewardId?: string } | undefined;
   Statistics: undefined;
   Settings: undefined;
+  Garden: undefined;
   Account: undefined;
 };
 

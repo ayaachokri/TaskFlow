@@ -1,6 +1,8 @@
 
 export interface UserSettings {
   themeId: string;
+  gardenItems?: string[];
+  gardenOnHome?: boolean;
   notificationsEnabled: boolean;
   soundEnabled: boolean;
   hapticsEnabled: boolean;

@@ -38,3 +38,6 @@ Font (modern/serif/system), card corners and density, stored on the device. Text
 
 ## Screen redesign: Home
 Tagline, Little Sprout, lighter progress card, 7-day strip, search and categories behind a button. Type check only. Other screens not yet redesigned.
+
+## Garden
+Five growth stages and five unlockable plants derived from completed tasks; planted choices saved in settings. Type check and logic tests only.

@@ -12,6 +12,7 @@ import MainTabs from './MainTabs';
 import AddEditTaskScreen from '../screens/AddEditTaskScreen';
 import AddEditRewardScreen from '../screens/AddEditRewardScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import GardenScreen from '../screens/GardenScreen';
 import StatisticsScreen from '../screens/StatisticsScreen';
 import { useThemeSync } from '../hooks/useThemeSync';
 import { useReduceMotion } from '../hooks/useReduceMotion';
@@ -78,6 +79,7 @@ export default function RootNavigator() {
             <Stack.Screen name="AddEditReward" component={AddEditRewardScreen} options={formOptions} />
             <Stack.Screen name="Statistics" component={StatisticsScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
+            <Stack.Screen name="Garden" component={GardenScreen} />
           </>
         ) : (
           <>

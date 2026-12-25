@@ -11,12 +11,15 @@ import { useTaskActions } from '../hooks/useTaskActions';
 import { Task } from '../types/task';
 import { RootStackParamList } from '../navigation/types';
 import { TranslationKey } from '../constants/translations';
-import { getCurrentStreak } from '../utils/stats';
+import { getTotalCompleted, getCurrentStreak } from '../utils/stats';
 import { localeFor } from '../utils/dates';
 import { buildSections, TaskBucket, TaskFilter, TaskSection, TaskSort, todayProgress } from '../utils/taskGroups';
 import TaskCard from '../components/TaskCard';
 import PixelSprout from '../components/PixelSprout';
 import WeekStrip from '../components/WeekStrip';
+import PixelArt from '../components/PixelArt';
+import { useSettings } from '../hooks/useSettings';
+import { stageFor } from '../utils/garden';
 import { searchTasks } from '../utils/search';
 import { CATEGORIES } from '../constants/categories';
 import { Card, Chip, EmptyState, Icon, IconButton, ProgressRing, Screen, Skeleton, Sticker, Text, space, BORDER } from '../design';
@@ -40,6 +43,7 @@ const BUCKET_LABEL: Record<TaskBucket, TranslationKey> = {
 export default function HomeScreen() {
   const { palette } = useTheme();
   const { user } = useAuth();
+  const { settings } = useSettings();
   const { t, language } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { tasks, history, loading, error } = useTasks();
@@ -125,6 +129,15 @@ export default function HomeScreen() {
       </Card>
 
       <WeekStrip tasks={history} />
+
+      {settings.gardenOnHome !== false && (
+        <Card padding={space.md} style={{ marginBottom: space.xl }} onPress={() => navigation.navigate('Garden')} accessibilityLabel={t('garden')}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
+            <PixelArt name={`stage${stageFor(getTotalCompleted(history))}`} />
+            <Text variant="h3">{t('garden')}</Text>
+          </View>
+        </Card>
+      )}
 
       <View style={{ flexDirection: 'row', marginBottom: space.md }}>
         <Chip
