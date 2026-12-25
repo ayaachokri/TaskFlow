@@ -9,10 +9,14 @@ import { TranslationKey } from '../constants/translations';
 import { localeFor } from '../utils/dates';
 import {
   getCompletionRate, getCurrentStreak, getLongestStreak, getTotalCompleted, getPriorityBreakdown,
-  getDailyCounts, getWeeklyTotals, getCompletedThisMonth,
+  getDailyCounts, getWeeklyTotals, getCompletedThisMonth, completionDate,
 } from '../utils/stats';
 import { BarChart, StackedBar } from '../components/charts';
-import { Card, EmptyState, Icon, ProgressRing, Screen, Skeleton, Text, space } from '../design';
+import { useRewards } from '../hooks/useRewards';
+import { getAchievements } from '../utils/achievements';
+import { weekStreak } from '../utils/streaks';
+import { startOfWeek } from '../utils/dates';
+import { Card, EmptyState, Icon, ProgressBar, ProgressRing, Screen, Skeleton, Text, space } from '../design';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'Statistics'>;
 
@@ -23,6 +27,7 @@ export default function StatisticsScreen({ navigation }: Props) {
   const { t, language } = useTranslation();
   const { history: tasks, loading } = useTasks();
   const locale = localeFor(language);
+  const { rewards } = useRewards();
 
   const back = { onBack: () => navigation.goBack(), backLabel: t('back') };
 
@@ -45,6 +50,14 @@ export default function StatisticsScreen({ navigation }: Props) {
   const trend = delta > 0 ? t('trendUp').replace('{n}', String(delta)) : delta < 0 ? t('trendDown').replace('{n}', String(delta)) : t('trendSame');
 
   const priority = getPriorityBreakdown(tasks);
+  const done = tasks.map(completionDate).filter((d): d is Date => d !== null);
+  const weekStart = startOfWeek(new Date(), language);
+  const periods = [
+    { label: t('today'), value: daily[6].count },
+    { label: t('thisWeek'), value: done.filter((d) => d >= weekStart).length },
+    { label: t('thisMonth'), value: getCompletedThisMonth(tasks) },
+  ];
+  const achievements = getAchievements(total, best, rewards.filter((r) => r.redeemed).length);
   const prioColor: Record<string, string> = { high: palette.coral, medium: palette.sun, low: palette.mint };
 
   return (
@@ -61,6 +74,23 @@ export default function StatisticsScreen({ navigation }: Props) {
             <Text variant="small" tone="onPrimary" style={{ marginTop: space.xs }}>{trend}</Text>
           </View>
         </View>
+      </Card>
+
+      <Card style={{ marginBottom: space.xl }}>
+        <View style={{ flexDirection: 'row' }}>
+          {periods.map((p) => (
+            <View key={p.label} style={{ flex: 1, alignItems: 'center' }}>
+              <Text variant="h1">{p.value}</Text>
+              <Text variant="caption" tone="muted">{p.label}</Text>
+            </View>
+          ))}
+        </View>
+        <Text variant="caption" tone="muted" style={{ textAlign: 'center', marginTop: space.md }}>{t('weekStreak').replace('{n}', String(weekStreak(done)))}</Text>
+      </Card>
+
+      <Card style={{ marginBottom: space.xl }}>
+        <Text variant="h3" style={{ marginBottom: space.lg }}>{t('completedVsPending')}</Text>
+        <StackedBar segments={[{ label: t('filterDone'), value: total, color: palette.mint }, { label: t('pending'), value: tasks.length - total, color: palette.coral }]} />
       </Card>
 
       <View style={{ flexDirection: 'row', gap: space.lg, marginBottom: space.xl }}>
@@ -92,6 +122,19 @@ export default function StatisticsScreen({ navigation }: Props) {
       <Card>
         <Text variant="h3" style={{ marginBottom: space.lg }}>{t('byPriority')}</Text>
         <StackedBar segments={priority.map((p) => ({ label: t(PRIO_LABEL[p.priority]), value: p.count, color: prioColor[p.priority] }))} />
+      </Card>
+
+      <Card style={{ marginTop: space.xl }}>
+        <Text variant="h3" style={{ marginBottom: space.md }}>{t('stamps')}</Text>
+        {achievements.map((a) => (
+          <View key={a.id} style={{ marginBottom: space.md }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md, marginBottom: space.xs }}>
+              <Text variant="small" style={{ flex: 1 }}>{t(a.titleKey)}</Text>
+              <Text variant="caption" tone="muted">{a.current}/{a.target}</Text>
+            </View>
+            <ProgressBar value={a.current / a.target} color={palette.mint} />
+          </View>
+        ))}
       </Card>
     </Screen>
   );

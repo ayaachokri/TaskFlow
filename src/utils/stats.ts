@@ -62,6 +62,7 @@ export function getCurrentStreak(tasks: Task[]): number {
   let streak = 0;
   const cursor = new Date();
   cursor.setHours(0, 0, 0, 0);
+  if (!completionDates.has(cursor.getTime())) cursor.setDate(cursor.getDate() - 1);
 
   while (completionDates.has(cursor.getTime())) {
     streak++;

@@ -18,3 +18,11 @@ Added optional task categories, search, category filter, and a 4s limit on waiti
 
 ## Phase 4
 Plan: overdue tasks on Today, add a task for the selected day, weekly done/total. Month history includes deleted completed tasks. Type check and unit tests only.
+
+## Phase 5
+Statistics: today/week/month counts, week streak, completed vs pending, achievement progress. Daily streak no longer shows 0 before the first completion of the day. Type check and unit tests only. UI polish pending screenshots.
+
+## Phase 6
+Type check (including unused-code flags), unit tests and Android JS export run in the sandbox.
+`firestore.rules` is a proposed rules file: it has not been tested or deployed. Compare it with the console first.
+Open: device and Firebase testing, successful EAS build, notification delivery, UI polish, npm audit review, extra achievement milestones.
