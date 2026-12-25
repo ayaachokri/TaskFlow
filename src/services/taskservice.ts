@@ -20,6 +20,11 @@ import { nextOccurrence } from '../utils/recurrence';
 
 const TASKS_COLLECTION = 'tasks';
 
+// Offline, a Firestore write is applied locally at once but its promise waits for the server.
+// Stop waiting after a few seconds so the form does not spin forever; errors before then still throw.
+const settle = (write: Promise<unknown>) =>
+  Promise.race([write, new Promise((resolve) => setTimeout(resolve, 4000))]);
+
 // Firestore stores Timestamps; the rest of the app works with ISO strings.
 // This keeps that conversion in exactly one place.
 function toTask(id: string, data: any): Task {
@@ -32,6 +37,7 @@ function toTask(id: string, data: any): Task {
     priority: data.priority,
     completed: data.completed ?? false,
     archived: data.archived === true,
+    category: data.category ?? '',
     completedAt: (data.completedAt as Timestamp)?.toDate?.().toISOString() ?? null,
     dueDate: data.dueDate ?? null,
     recurrenceNextId: data.recurrenceNextId ?? null,
@@ -69,10 +75,11 @@ export function subscribeToTasks(
 
 export async function createTask(userId: string, form: TaskFormData): Promise<{ error: string | null }> {
   try {
-    await addDoc(collection(db, TASKS_COLLECTION), {
+    await settle(addDoc(collection(db, TASKS_COLLECTION), {
       userId,
       title: form.title.trim(),
       description: form.description.trim(),
+      category: form.category ?? '',
       frequency: form.frequency,
       priority: form.priority,
       dueDate: form.dueDate,
@@ -82,7 +89,7 @@ export async function createTask(userId: string, form: TaskFormData): Promise<{ 
       notificationIds: [],
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-    });
+    }));
 
     return { error: null };
   } catch (err) {
@@ -96,14 +103,15 @@ export async function updateTask(
   form: TaskFormData
 ): Promise<{ error: string | null }> {
   try {
-    await updateDoc(doc(db, TASKS_COLLECTION, taskId), {
+    await settle(updateDoc(doc(db, TASKS_COLLECTION, taskId), {
       title: form.title.trim(),
       description: form.description.trim(),
+      category: form.category ?? '',
       frequency: form.frequency,
       priority: form.priority,
       dueDate: form.dueDate,
       updatedAt: serverTimestamp(),
-    });
+    }));
     return { error: null };
   } catch (err) {
     console.error('updateTask error:', err);
@@ -154,6 +162,7 @@ export async function toggleTaskCompletion(
         userId: task.userId,
         title: task.title,
         description: task.description,
+        category: task.category ?? '',
         frequency: task.frequency,
         priority: task.priority,
         dueDate: nextDue,

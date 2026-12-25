@@ -12,3 +12,6 @@ Limits: Android may delay inexact alarms; reminders for changes made on another 
 
 ## Phase 2 (part 1)
 Deleting a completed task now sets `archived: true` instead of removing it, so points, streaks and stats are kept. Rewards shows the last 10 completions. Type check only; not tested against Firebase or on a device. Left: weekly streaks, more milestones.
+
+## Phase 3
+Added optional task categories, search, category filter, and a 4s limit on waiting for offline create/edit. Offline changes are held in memory only, so closing the app before reconnecting loses them. Type check and search tests only; not tested on a device.

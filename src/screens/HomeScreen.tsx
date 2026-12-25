@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, SectionList, View } from 'react-native';
+import { ScrollView, SectionList, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
@@ -15,6 +15,8 @@ import { getCurrentStreak } from '../utils/stats';
 import { localeFor } from '../utils/dates';
 import { buildSections, TaskBucket, TaskFilter, TaskSection, TaskSort, todayProgress } from '../utils/taskGroups';
 import TaskCard from '../components/TaskCard';
+import { searchTasks } from '../utils/search';
+import { CATEGORIES } from '../constants/categories';
 import { Card, Chip, EmptyState, Icon, IconButton, ProgressRing, Screen, Skeleton, Sticker, Text, withAlpha, space, BORDER } from '../design';
 
 const FILTERS: { id: TaskFilter; label: TranslationKey }[] = [
@@ -41,10 +43,12 @@ export default function HomeScreen() {
   const { tasks, history, loading, error } = useTasks();
   const [filter, setFilter] = useState<TaskFilter>('all');
   const [sort, setSort] = useState<TaskSort>('priority');
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<string | null>(null);
 
   const { done, total } = useMemo(() => todayProgress(tasks), [tasks]);
   const streak = useMemo(() => getCurrentStreak(history), [history]);
-  const sections = useMemo(() => buildSections(tasks, filter, sort), [tasks, filter, sort]);
+  const sections = useMemo(() => buildSections(searchTasks(tasks, query, category), filter, sort), [tasks, query, category, filter, sort]);
 
   const bucketColor: Record<TaskBucket, string> = {
     overdue: palette.coral,
@@ -115,6 +119,21 @@ export default function HomeScreen() {
         </View>
       </Card>
 
+      <TextInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder={t('searchTasks')}
+        placeholderTextColor={palette.textSecondary}
+        accessibilityLabel={t('searchTasks')}
+        returnKeyType="search"
+        style={{ borderWidth: BORDER, borderColor: palette.ink, borderRadius: 14, backgroundColor: palette.card, color: palette.text, fontFamily: 'DMSans_400Regular', minHeight: 48, paddingHorizontal: space.lg, marginBottom: space.md }}
+      />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.md }}>
+        {CATEGORIES.map((c) => (
+          <Chip key={c.id} label={t(c.label)} selected={category === c.id} color={palette.lilac} onPress={() => setCategory(category === c.id ? null : c.id)} />
+        ))}
+      </View>
+
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -167,6 +186,7 @@ export default function HomeScreen() {
         stickySectionHeadersEnabled={false}
         contentContainerStyle={{ paddingBottom: space.xl }}
         ListHeaderComponent={header}
+        keyboardShouldPersistTaps="handled"
         ListEmptyComponent={empty}
         renderSectionHeader={({ section }) =>
           showHeaders ? (

@@ -27,6 +27,7 @@ const PRIORITIES: { id: TaskPriority; label: TranslationKey }[] = [
   { id: 'medium', label: 'prioMedium' },
   { id: 'high', label: 'prioHigh' },
 ];
+import { CATEGORIES } from '../constants/categories';
 
 function defaultDue(): Date {
   const d = new Date();
@@ -67,6 +68,7 @@ export default function AddEditTaskScreen({ route, navigation }: Props) {
             description: existing.description,
             frequency: existing.frequency,
             priority: existing.priority,
+            category: existing.category,
             dueDate: existing.dueDate,
           });
         }
@@ -183,6 +185,18 @@ export default function AddEditTaskScreen({ route, navigation }: Props) {
               selected={form.priority === p.id}
               color={palette.priority[p.id]}
               onPress={() => setForm({ ...form, priority: p.id })}
+            />
+          ))}
+        </View>
+
+        <Text variant="label" tone="muted" style={{ marginBottom: space.sm }}>{t('category')}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.xl }}>
+          {CATEGORIES.map((c) => (
+            <Chip
+              key={c.id}
+              label={t(c.label)}
+              selected={form.category === c.id}
+              onPress={() => setForm({ ...form, category: form.category === c.id ? '' : c.id })}
             />
           ))}
         </View>

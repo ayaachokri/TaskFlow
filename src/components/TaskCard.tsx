@@ -21,7 +21,8 @@ const FREQ_KEYS: Record<Task['frequency'], TranslationKey> = {
   daily: 'freqDaily',
   weekly: 'freqWeekly',
   monthly: 'freqMonthly',
-};
+};import { CATEGORIES } from '../constants/categories';
+
 const PRIO_KEYS: Record<Task['priority'], TranslationKey> = {
   low: 'prioLow',
   medium: 'prioMedium',
@@ -141,6 +142,9 @@ export default function TaskCard({ task, onToggle, onPress, onDelete }: Props) {
                     </Text>
                   </View>
                 )}
+                {CATEGORIES.filter((c) => c.id === task.category).map((c) => (
+                  <Text key={c.id} variant="caption" tone="muted"># {t(c.label)}</Text>
+                ))}
                 {task.frequency !== 'once' && (
                   <Text variant="caption" tone="muted">↻ {t(FREQ_KEYS[task.frequency])}</Text>
                 )}

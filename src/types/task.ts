@@ -14,12 +14,14 @@ export interface Task {
   recurrenceNextId: string | null; // for repeating tasks: id of the next occurrence created when this one was completed
   notificationIds: string[];
   archived?: boolean;       // deleted after completion: hidden from lists, still counts for points
+  category?: string;        // empty or missing means none
   createdAt: string;        // ISO string
   updatedAt: string;        // ISO string
 }
 
 // Fields the user actually fills in on the Add/Edit form
 export type TaskFormData = {
+  category?: string;
   title: string;
   description: string;
   frequency: TaskFrequency;
