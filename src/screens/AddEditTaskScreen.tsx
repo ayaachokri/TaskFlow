@@ -47,7 +47,7 @@ export default function AddEditTaskScreen({ route, navigation }: Props) {
     description: '',
     frequency: 'once',
     priority: 'medium',
-    dueDate: null,
+    dueDate: route.params?.dueDate ?? null,
   });
   const [errors, setErrors] = useState<TaskFormErrors>({});
   const [loading, setLoading] = useState(isEditing);

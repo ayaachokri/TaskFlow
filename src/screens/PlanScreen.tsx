@@ -11,6 +11,7 @@ import { Task } from '../types/task';
 import { addDays, addMonths, dayDiff, dayKey, localeFor, monthGrid, startOfDay, startOfWeek } from '../utils/dates';
 import { completionsByDay, countOn, getCompletedThisMonth } from '../utils/stats';
 import TaskCard from '../components/TaskCard';
+import { dueForDay, overdueTasks } from '../utils/plan';
 import { Chip, EmptyState, IconButton, ProgressBar, Screen, Skeleton, Sticker, Text, mix, readableOn, space } from '../design';
 
 type Mode = 'day' | 'week' | 'month';
@@ -27,14 +28,14 @@ function dueOn(tasks: Task[], day: Date): Task[] {
 export default function PlanScreen() {
   const { palette } = useTheme();
   const { t, language } = useTranslation();
-  const { tasks, loading } = useTasks();
+  const { tasks, history, loading } = useTasks();
   const { handleToggle, handlePress, handleDelete } = useTaskActions();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [mode, setMode] = useState<Mode>('day');
   const [selected, setSelected] = useState<Date>(startOfDay(new Date()));
   const locale = localeFor(language);
   const today = startOfDay(new Date());
-  const doneByDay = useMemo(() => completionsByDay(tasks), [tasks]);
+  const doneByDay = useMemo(() => completionsByDay(history), [history]);
 
   const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString(locale, o);
   const jumpTo = (d: Date) => { setSelected(startOfDay(d)); setMode('day'); };
@@ -61,6 +62,7 @@ export default function PlanScreen() {
   const dayView = () => {
     const list = dueOn(tasks, selected);
     const done = list.filter((x) => x.completed).length;
+    const overdue = dayKey(selected) === dayKey(today) ? overdueTasks(tasks) : [];
     return (
       <View>
         <ScrollView ref={stripScroll} horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.xl }} contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: space.sm, gap: STRIP_GAP }}>
@@ -103,8 +105,20 @@ export default function PlanScreen() {
           )}
         </View>
 
+        {overdue.length > 0 && (
+          <View style={{ marginBottom: space.lg }}>
+            <Text variant="label" tone="muted" style={{ marginBottom: space.md }}>{t('overdue')} · {overdue.length}</Text>
+            {renderTasks(overdue)}
+          </View>
+        )}
+        {list.length > 0 && selected >= today && (
+          <View style={{ flexDirection: 'row', marginBottom: space.md }}>
+            <Chip label={`+ ${t('addTask')}`} onPress={() => navigation.navigate('AddEditTask', { dueDate: dueForDay(selected) })} />
+          </View>
+        )}
+
         {loading ? <Skeleton /> : list.length === 0 ? (
-          <EmptyState icon="calendar" title={t('planNothingDay')} body={t('planNothingDayBody')} actionLabel={t('addTask')} onAction={() => navigation.navigate('AddEditTask')} color={palette.sky} />
+          <EmptyState icon="calendar" title={t('planNothingDay')} body={t('planNothingDayBody')} actionLabel={t('addTask')} onAction={() => navigation.navigate('AddEditTask', selected >= today ? { dueDate: dueForDay(selected) } : undefined)} color={palette.sky} />
         ) : renderTasks(list)}
       </View>
     );
@@ -115,6 +129,7 @@ export default function PlanScreen() {
     const start = startOfWeek(selected, language);
     const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
     const end = days[6];
+    const weekTasks = days.flatMap((d) => dueOn(tasks, d));
     return (
       <View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.lg }}>
@@ -122,6 +137,10 @@ export default function PlanScreen() {
           <Text variant="h3">{fmt(start, { month: 'short', day: 'numeric' })} – {fmt(end, { month: 'short', day: 'numeric' })}</Text>
           <IconButton icon="chevronRight" label={t('next')} onPress={() => setSelected(addDays(selected, 7))} />
         </View>
+
+        {weekTasks.length > 0 && (
+          <Text variant="caption" tone="muted" style={{ marginBottom: space.md }}>{t('doneOfTotal').replace('{done}', String(weekTasks.filter((x) => x.completed).length)).replace('{total}', String(weekTasks.length))}</Text>
+        )}
 
         <View style={{ flexDirection: 'row', gap: 4, marginBottom: space.xl }}>
           {days.map((d) => {
@@ -213,7 +232,7 @@ export default function PlanScreen() {
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: palette.coral, borderWidth: 1, borderColor: palette.ink }} />
           <Text variant="caption" tone="muted">{t('filterUpcoming')}</Text>
         </View>
-        <Text variant="bodyBold" style={{ marginTop: space.lg }}>{t('completedThisMonth').replace('{n}', String(getCompletedThisMonth(tasks, anchor)))}</Text>
+        <Text variant="bodyBold" style={{ marginTop: space.lg }}>{t('completedThisMonth').replace('{n}', String(getCompletedThisMonth(history, anchor)))}</Text>
       </View>
     );
   };

@@ -15,3 +15,6 @@ Deleting a completed task now sets `archived: true` instead of removing it, so p
 
 ## Phase 3
 Added optional task categories, search, category filter, and a 4s limit on waiting for offline create/edit. Offline changes are held in memory only, so closing the app before reconnecting loses them. Type check and search tests only; not tested on a device.
+
+## Phase 4
+Plan: overdue tasks on Today, add a task for the selected day, weekly done/total. Month history includes deleted completed tasks. Type check and unit tests only.

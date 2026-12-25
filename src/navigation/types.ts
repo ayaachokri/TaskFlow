@@ -8,7 +8,7 @@ export type AppStackParamList = {
   Main: undefined;
   Home: undefined;
   Plan: undefined;
-  AddEditTask: { taskId?: string } | undefined;
+  AddEditTask: { taskId?: string; dueDate?: string } | undefined;
   Rewards: undefined;
   AddEditReward: { rewardId?: string } | undefined;
   Statistics: undefined;
