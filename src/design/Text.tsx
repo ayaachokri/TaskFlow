@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text as RNText, TextProps } from 'react-native';
+import { Platform, Text as RNText, TextProps, TextStyle } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useSettings } from '../hooks/useSettings';
 import { TYPE, TypeVariant } from './tokens';
@@ -13,10 +13,15 @@ interface Props extends TextProps {
 }
 
 export default function Text({ variant = 'body', tone = 'text', color, style, ...rest }: Props) {
-  const { palette } = useTheme();
+  const { palette, appearance } = useTheme();
   const { settings } = useSettings();
   const scale = settings.largeTextEnabled ? 1.15 : 1; // wires up the "Large text" setting
   const base = TYPE[variant];
+  // Non-default fonts use the phone's own typefaces, so weight has to be set explicitly.
+  const face: TextStyle | null = appearance.font === 'modern' ? null : {
+    fontFamily: appearance.font === 'serif' ? Platform.select({ ios: 'Georgia', default: 'serif' }) : undefined,
+    fontWeight: /Bold/.test(base.fontFamily) ? '700' : '400',
+  };
 
   const toneColor: Record<Tone, string> = {
     text: palette.text,
@@ -36,6 +41,7 @@ export default function Text({ variant = 'body', tone = 'text', color, style, ..
         variant === 'label' ? { textTransform: 'uppercase' } : null,
         { color: color ?? toneColor[tone] },
         style,
+        face,
       ]}
     />
   );

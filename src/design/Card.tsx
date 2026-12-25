@@ -3,7 +3,8 @@ import { StyleProp, ViewStyle } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { Palette } from './palette';
 import Sticker from './Sticker';
-import { radius, space } from './tokens';
+import { space } from './tokens';
+import { CARD_RADIUS, DENSITY } from './appearance';
 
 export type CardTone = 'default' | 'primary' | 'soft' | 'sun' | 'coral' | 'mint' | 'sky' | 'lilac';
 
@@ -32,17 +33,17 @@ interface Props {
 }
 
 export default function Card({ children, tone = 'default', onPress, padding = space.lg, offset = 4, style, accessibilityLabel }: Props) {
-  const { palette } = useTheme();
+  const { palette, appearance } = useTheme();
   return (
     <Sticker
       fill={toneFill(palette, tone)}
-      borderRadius={radius.lg}
+      borderRadius={CARD_RADIUS[appearance.corners]}
       offset={offset}
       onPress={onPress}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole={onPress ? 'button' : 'none'}
       style={style}
-      faceStyle={{ padding }}
+      faceStyle={{ padding: padding * DENSITY[appearance.density] }}
     >
       {children}
     </Sticker>

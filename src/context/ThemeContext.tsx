@@ -3,9 +3,11 @@ import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { THEMES, Theme, ThemeDefinition, DEFAULT_LIGHT_THEME_ID, DEFAULT_DARK_THEME_ID } from '../constants/theme';
 import { buildPalette, Palette } from '../design/palette';
+import { Appearance, DEFAULT_APPEARANCE } from '../design/appearance';
 
 const THEME_STORAGE_KEY = 'taskflow.themeId';
 const CUSTOM_KEY = 'taskflow.customThemes';
+const APPEARANCE_KEY = 'taskflow.appearance';
 
 interface ThemeContextValue {
   theme: Theme;
@@ -14,6 +16,8 @@ interface ThemeContextValue {
   themeId: string;
   setThemeId: (id: string) => void;
   themes: ThemeDefinition[];
+  appearance: Appearance;
+  setAppearance: (change: Partial<Appearance>) => void;
   saveCustomTheme: (def: ThemeDefinition) => void;
   deleteCustomTheme: (id: string) => void;
 }
@@ -24,10 +28,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
   const [themeId, setThemeIdState] = useState<string>('system');
   const [custom, setCustom] = useState<ThemeDefinition[]>([]);
+  const [appearance, setAppearanceState] = useState<Appearance>(DEFAULT_APPEARANCE);
+  const setAppearance = useCallback((change: Partial<Appearance>) => {
+    setAppearanceState((old) => {
+      const next = { ...old, ...change };
+      AsyncStorage.setItem(APPEARANCE_KEY, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+  }, []);
 
   // Restore the last-used theme immediately on launch, before Firestore settings arrive
   // (removes the flash of the system-default theme).
   useEffect(() => {
+    AsyncStorage.getItem(APPEARANCE_KEY)
+      .then((raw) => raw && setAppearanceState({ ...DEFAULT_APPEARANCE, ...JSON.parse(raw) }))
+      .catch(() => {});
     AsyncStorage.getItem(CUSTOM_KEY)
       .then((raw) => raw && setCustom(JSON.parse(raw)))
       .catch(() => {});
@@ -66,10 +81,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       themeId,
       setThemeId,
       themes,
+      appearance,
+      setAppearance,
       saveCustomTheme,
       deleteCustomTheme,
     }),
-    [themeId, themeDef, themes, setThemeId, saveCustomTheme, deleteCustomTheme]
+    [themeId, themeDef, themes, setThemeId, saveCustomTheme, deleteCustomTheme, appearance, setAppearance]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

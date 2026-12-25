@@ -22,6 +22,7 @@ const FREQ_KEYS: Record<Task['frequency'], TranslationKey> = {
   weekly: 'freqWeekly',
   monthly: 'freqMonthly',
 };import { CATEGORIES } from '../constants/categories';
+import { CARD_RADIUS, DENSITY } from '../design/appearance';
 
 const PRIO_KEYS: Record<Task['priority'], TranslationKey> = {
   low: 'prioLow',
@@ -30,7 +31,7 @@ const PRIO_KEYS: Record<Task['priority'], TranslationKey> = {
 };
 
 export default function TaskCard({ task, onToggle, onPress, onDelete }: Props) {
-  const { palette } = useTheme();
+  const { palette, appearance } = useTheme();
   const { t, language } = useTranslation();
   const reduce = useReduceMotion();
 
@@ -81,7 +82,7 @@ export default function TaskCard({ task, onToggle, onPress, onDelete }: Props) {
       <Swipeable renderRightActions={renderRightAction} overshootRight={false}>
         <Sticker
           fill={palette.card}
-          borderRadius={radius.lg}
+          borderRadius={CARD_RADIUS[appearance.corners]}
           onPress={() => onPress(task)}
           accessibilityLabel={`${task.title}, ${t(PRIO_KEYS[task.priority])}${dueText ? `, ${dueText}` : ''}`}
           style={{ opacity: task.completed ? 0.62 : 1 }}
@@ -90,7 +91,7 @@ export default function TaskCard({ task, onToggle, onPress, onDelete }: Props) {
           {/* priority "bookmark" tab */}
           <View style={{ width: 12, backgroundColor: palette.priority[task.priority], borderRightWidth: BORDER, borderRightColor: palette.ink }} />
 
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', padding: space.md, gap: space.md }}>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', padding: space.md * DENSITY[appearance.density], gap: space.md }}>
             <Pressable
               onPress={() => onToggle(task)}
               hitSlop={8}

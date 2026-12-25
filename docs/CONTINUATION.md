@@ -32,3 +32,6 @@ Seven botanical themes added to the existing theme picker; existing themes and s
 
 ## Theme controls
 System/Light/Dark, custom colour editor with preview and contrast warning, save/copy/delete personal themes. Custom themes are stored on the device only (not synced). Type check and existing tests only; UI not tried on a phone.
+
+## Customisation
+Font (modern/serif/system), card corners and density, stored on the device. Text inputs keep the default font. Type check and existing tests only.
