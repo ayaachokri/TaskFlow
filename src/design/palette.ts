@@ -74,9 +74,14 @@ export interface Palette extends Theme {
 const STICKERS_LIGHT = { sun: '#FFD84D', coral: '#FF7A6B', mint: '#6FD6A5', sky: '#7CC4FF', lilac: '#B79CFF' };
 const STICKERS_DARK = { sun: '#F5C518', coral: '#FF6B5E', mint: '#4CC38A', sky: '#5AAEF0', lilac: '#9D84F5' };
 
+const GARDEN_LIGHT = { sun: '#E8CF7A', coral: '#DE9B86', mint: '#A9C79A', sky: '#A8C9C6', lilac: '#C5B5CF' };
+const GARDEN_DARK = { sun: '#D4B968', coral: '#CE8872', mint: '#8FB583', sky: '#8AB3B1', lilac: '#AD9CBB' };
+
 /** Derives every extra token from the existing 7-colour theme, so all 20 themes keep working. */
 export function buildPalette(theme: Theme): Palette {
-  const s = theme.isDark ? STICKERS_DARK : STICKERS_LIGHT;
+  const s = theme.botanical
+    ? theme.isDark ? GARDEN_DARK : GARDEN_LIGHT
+    : theme.isDark ? STICKERS_DARK : STICKERS_LIGHT;
   const ink = theme.isDark ? mix(theme.text, theme.background, 0.2) : theme.text;
   const primarySoft = mix(theme.primary, theme.background, theme.isDark ? 0.78 : 0.82);
   return {

@@ -11,7 +11,7 @@ export interface UserSettings {
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  themeId: 'moonlight',
+  themeId: '',
   notificationsEnabled: true,
   soundEnabled: true,
   hapticsEnabled: true,

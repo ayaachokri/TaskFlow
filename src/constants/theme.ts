@@ -7,6 +7,7 @@ export interface Theme {
   border: string;
   card: string;
   isDark: boolean;
+  botanical?: boolean; // uses the muted garden accent colours
 }
 
 export interface ThemeDefinition {
@@ -16,6 +17,13 @@ export interface ThemeDefinition {
 }
 
 export const THEMES: ThemeDefinition[] = [
+  { id: 'botanical-day', name: 'Botanical Day', colors: { background: '#F7F7EF', surface: '#E8EBDD', text: '#304B38', textSecondary: '#71816D', primary: '#527354', border: '#DCE2D4', card: '#FDFDF8', isDark: false, botanical: true } },
+  { id: 'midnight-forest', name: 'Midnight Forest', colors: { background: '#151C18', surface: '#2D3B31', text: '#E7EDE2', textSecondary: '#A5B4A0', primary: '#86A77D', border: '#364439', card: '#202B24', isDark: true, botanical: true } },
+  { id: 'wasabi-meadow', name: 'Wasabi Meadow', colors: { background: '#FAF8E8', surface: '#ECF0C9', text: '#2F4224', textSecondary: '#66744A', primary: '#6E8B2E', border: '#DADFAE', card: '#FFFEF4', isDark: false, botanical: true } },
+  { id: 'sakura-garden', name: 'Sakura Garden', colors: { background: '#FBF3F1', surface: '#F4DFDF', text: '#4A3438', textSecondary: '#86676C', primary: '#A45D6E', border: '#EACDCF', card: '#FFFBF9', isDark: false, botanical: true } },
+  { id: 'enchanted-forest', name: 'Enchanted Forest', colors: { background: '#17201A', surface: '#2A3526', text: '#ECE6CF', textSecondary: '#B3AC8C', primary: '#C2A35A', border: '#3E4A34', card: '#212A1F', isDark: true, botanical: true } },
+  { id: 'ocean-garden', name: 'Ocean Garden', colors: { background: '#F5F9F6', surface: '#DCEEE9', text: '#23424A', textSecondary: '#5A767A', primary: '#397A82', border: '#C8E0DA', card: '#FEFFFC', isDark: false, botanical: true } },
+  { id: 'autumn-harvest', name: 'Autumn Harvest', colors: { background: '#F8F0E3', surface: '#EEDFC6', text: '#4A3526', textSecondary: '#826A54', primary: '#A4552F', border: '#E0CBA9', card: '#FFFAF0', isDark: false, botanical: true } },
   { id: 'emerald-green', name: 'Emerald Green', colors: { background: '#F0FBF6', surface: '#DFF3E8', text: '#0B3B2E', textSecondary: '#4B7C6B', primary: '#10B981', border: '#BFE3D2', card: '#FFFFFF', isDark: false } },
   { id: 'wasabi', name: 'Wasabi', colors: { background: '#FAFDE7', surface: '#EFF6C2', text: '#33430E', textSecondary: '#74823D', primary: '#86C232', border: '#DCE79A', card: '#FFFFFF', isDark: false } },
   { id: 'creased-khaki', name: 'Creased Khaki', colors: { background: '#F8F5EC', surface: '#ECE4CC', text: '#463D26', textSecondary: '#8A7B57', primary: '#B5A46A', border: '#DDD0AB', card: '#FFFFFF', isDark: false } },
@@ -41,5 +49,5 @@ export const THEMES: ThemeDefinition[] = [
   { id: 'balsamico', name: 'Balsamico', colors: { background: '#120C0B', surface: '#1C1412', text: '#E9DFDA', textSecondary: '#A08F86', primary: '#6B4A3D', border: '#2E2320', card: '#1C1412', isDark: true } },
 ];
 
-export const DEFAULT_LIGHT_THEME_ID = 'champagne';
-export const DEFAULT_DARK_THEME_ID = 'moonlight';
+export const DEFAULT_LIGHT_THEME_ID = 'botanical-day';
+export const DEFAULT_DARK_THEME_ID = 'midnight-forest';

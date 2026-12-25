@@ -26,3 +26,6 @@ Statistics: today/week/month counts, week streak, completed vs pending, achievem
 Type check (including unused-code flags), unit tests and Android JS export run in the sandbox.
 `firestore.rules` is a proposed rules file: it has not been tested or deployed. Compare it with the console first.
 Open: device and Firebase testing, successful EAS build, notification delivery, UI polish, npm audit review, extra achievement milestones.
+
+## Botanical redesign, step 1
+Seven botanical themes added to the existing theme picker; existing themes and saved choices are kept. Type check and contrast test only. Next: System mode, custom theme editor, typography, screens, garden.
