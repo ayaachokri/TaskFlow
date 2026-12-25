@@ -30,6 +30,7 @@ function LinkRow({ icon, label, detail, onPress, color }: { icon: IconName; labe
     </Card>
   );
 }
+import GardenPreview from '../components/GardenPreview';
 
 export default function AccountScreen() {
   const { palette } = useTheme();
@@ -92,11 +93,12 @@ export default function AccountScreen() {
           <Card key={s.l} style={{ flex: 1 }} padding={space.md}>
             <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: s.c, borderWidth: 2, borderColor: palette.ink, marginBottom: space.xs }} />
             <Text variant="h1">{s.v}</Text>
-            <Text variant="caption" tone="muted" numberOfLines={1}>{s.l}</Text>
+            <Text variant="caption" tone="muted">{s.l}</Text>
           </Card>
         ))}
       </View>
 
+      <GardenPreview tasks={tasks} />
       <LinkRow icon="chart" label={t('statistics')} onPress={() => navigation.navigate('Statistics')} color={palette.sky} />
       <LinkRow icon="gift" label={t('stamps')} detail={t('stampsSummary').replace('{n}', String(unlocked)).replace('{m}', String(achievements.length))} onPress={() => navigation.navigate('Rewards')} color={palette.lilac} />
       <LinkRow icon="sliders" label={t('settings')} onPress={() => navigation.navigate('Settings')} color={palette.sun} />

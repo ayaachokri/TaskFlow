@@ -44,3 +44,6 @@ Five growth stages and five unlockable plants derived from completed tasks; plan
 
 ## Pixel art
 Sprout in empty states, Golden Bloom on achievements, garden growth animation (respects reduce motion), optional seasonal decoration.
+
+## Visual correction
+Botanical themes: thin sage outlines, no hard shadows or dot grid, less rounded chips. Profile garden preview and unclipped labels; Plan no longer shows "empty" beside overdue tasks. Still to refine: Rewards stamps, New Task form, calendar cards.

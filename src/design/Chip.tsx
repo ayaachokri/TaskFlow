@@ -23,7 +23,7 @@ export default function Chip({ label, selected, onPress, color, icon, style }: P
   return (
     <Sticker
       fill={fill}
-      borderRadius={radius.pill}
+      borderRadius={palette.botanical ? radius.sm : radius.pill}
       offset={2}
       onPress={onPress}
       accessibilityRole="button"

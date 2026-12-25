@@ -51,7 +51,7 @@ export default function SettingsScreen({ navigation }: Props) {
   }
   function handleThemeSelect(id: string) {
     setThemeId(id);
-    if (user) updateSettings(user.uid, { themeId: id });
+    if (user) updateSettings(user.uid, { themeId: id, themeMigrated: true });
   }
   function handleLanguageSelect(code: Language) {
     if (user) updateSettings(user.uid, { language: code });

@@ -28,7 +28,7 @@ export default function Sticker({
   children,
   fill,
   borderRadius = R.md,
-  offset = 4,
+  offset: requestedOffset = 4,
   onPress,
   onLongPress,
   disabled,
@@ -40,6 +40,7 @@ export default function Sticker({
   accessibilityState,
 }: Props) {
   const { palette } = useTheme();
+  const offset = palette.botanical ? 0 : requestedOffset; // botanical themes are flat
   const press = useRef(new Animated.Value(0)).current;
   const interactive = !!onPress || !!onLongPress;
 
@@ -71,7 +72,7 @@ export default function Sticker({
           {
             backgroundColor: fill ?? palette.card,
             borderColor: palette.ink,
-            borderWidth: BORDER,
+            borderWidth: palette.botanical ? 1 : BORDER,
             borderRadius,
             transform: [{ translateX: translate }, { translateY: translate }],
           },

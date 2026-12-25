@@ -1,6 +1,7 @@
 
 export interface UserSettings {
   themeId: string;
+  themeMigrated?: boolean;
   gardenItems?: string[];
   gardenOnHome?: boolean;
   gardenSeasonal?: boolean;

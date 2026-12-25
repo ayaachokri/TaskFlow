@@ -58,7 +58,7 @@ export default function Screen({ title, subtitle, onBack, backLabel = 'Back', ba
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.background }}>
-      <DotGrid color={withAlpha(palette.ink, 0.13)} />
+      {!palette.botanical && <DotGrid color={withAlpha(palette.ink, 0.13)} />}
       {scroll ? (
         <ScrollView
           contentContainerStyle={[padding, { flexGrow: 1 }]}

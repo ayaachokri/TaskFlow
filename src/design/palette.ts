@@ -82,7 +82,9 @@ export function buildPalette(theme: Theme): Palette {
   const s = theme.botanical
     ? theme.isDark ? GARDEN_DARK : GARDEN_LIGHT
     : theme.isDark ? STICKERS_DARK : STICKERS_LIGHT;
-  const ink = theme.isDark ? mix(theme.text, theme.background, 0.2) : theme.text;
+  const ink = theme.botanical
+    ? mix(theme.border, theme.text, 0.25) // delicate sage outlines
+    : theme.isDark ? mix(theme.text, theme.background, 0.2) : theme.text;
   const primarySoft = mix(theme.primary, theme.background, theme.isDark ? 0.78 : 0.82);
   return {
     ...theme,
@@ -90,9 +92,9 @@ export function buildPalette(theme: Theme): Palette {
     textSecondary: ensureContrast(theme.textSecondary, [theme.background, theme.card, primarySoft], 4.5, theme.text),
     primaryText: ensureContrast(theme.primary, [theme.background, theme.card], 4.5, theme.text),
     ink,
-    shadow: theme.isDark ? mix(theme.primary, theme.background, 0.45) : ink,
+    shadow: theme.botanical ? 'transparent' : theme.isDark ? mix(theme.primary, theme.background, 0.45) : ink,
     onPrimary: readableOn(theme.primary),
-    onSticker: '#17132B',
+    onSticker: theme.botanical ? '#1F3326' : '#17132B',
     primarySoft,
     ...s,
     success: s.mint,

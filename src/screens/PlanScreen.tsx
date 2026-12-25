@@ -111,13 +111,13 @@ export default function PlanScreen() {
             {renderTasks(overdue)}
           </View>
         )}
-        {list.length > 0 && selected >= today && (
+        {(list.length > 0 || overdue.length > 0) && selected >= today && (
           <View style={{ flexDirection: 'row', marginBottom: space.md }}>
             <Chip label={`+ ${t('addTask')}`} onPress={() => navigation.navigate('AddEditTask', { dueDate: dueForDay(selected) })} />
           </View>
         )}
 
-        {loading ? <Skeleton /> : list.length === 0 ? (
+        {loading ? <Skeleton /> : list.length === 0 && overdue.length === 0 ? (
           <EmptyState icon="calendar" title={t('planNothingDay')} body={t('planNothingDayBody')} actionLabel={t('addTask')} onAction={() => navigation.navigate('AddEditTask', selected >= today ? { dueDate: dueForDay(selected) } : undefined)} color={palette.sky} />
         ) : renderTasks(list)}
       </View>
