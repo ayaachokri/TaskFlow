@@ -15,9 +15,11 @@ import { getCurrentStreak } from '../utils/stats';
 import { localeFor } from '../utils/dates';
 import { buildSections, TaskBucket, TaskFilter, TaskSection, TaskSort, todayProgress } from '../utils/taskGroups';
 import TaskCard from '../components/TaskCard';
+import PixelSprout from '../components/PixelSprout';
+import WeekStrip from '../components/WeekStrip';
 import { searchTasks } from '../utils/search';
 import { CATEGORIES } from '../constants/categories';
-import { Card, Chip, EmptyState, Icon, IconButton, ProgressRing, Screen, Skeleton, Sticker, Text, withAlpha, space, BORDER } from '../design';
+import { Card, Chip, EmptyState, Icon, IconButton, ProgressRing, Screen, Skeleton, Sticker, Text, space, BORDER } from '../design';
 
 const FILTERS: { id: TaskFilter; label: TranslationKey }[] = [
   { id: 'all', label: 'filterAll' },
@@ -45,6 +47,7 @@ export default function HomeScreen() {
   const [sort, setSort] = useState<TaskSort>('priority');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
 
   const { done, total } = useMemo(() => todayProgress(tasks), [tasks]);
   const streak = useMemo(() => getCurrentStreak(history), [history]);
@@ -82,25 +85,27 @@ export default function HomeScreen() {
           <Text variant="h1" accessibilityRole="header" style={{ marginTop: space.xs }}>
             {greeting}{firstName ? `, ${firstName}` : ''}
           </Text>
+          <Text variant="small" tone="muted">{t('tagline')}</Text>
         </View>
         <IconButton icon="sliders" label={t('settings')} onPress={() => navigation.navigate('Settings')} />
       </View>
 
-      <Card tone="primary" padding={space.lg} style={{ marginBottom: space.xl }}>
+      <Card padding={space.lg} style={{ marginBottom: space.xl }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
           <ProgressRing
             size={112}
             stroke={13}
             progress={total === 0 ? 0 : done / total}
-            color={palette.onPrimary}
-            trackColor={withAlpha(palette.onPrimary, 0.25)}
+            color={palette.primary}
+            trackColor={palette.primarySoft}
           >
-            <Text variant="h1" tone="onPrimary">{total === 0 ? '–' : `${done}/${total}`}</Text>
-            <Text variant="caption" tone="onPrimary">{total === 0 ? t('nothingPlanned') : t('doneToday')}</Text>
+            <Text variant="h1">{total === 0 ? '–' : `${done}/${total}`}</Text>
+            <Text variant="caption" tone="muted">{total === 0 ? t('nothingPlanned') : t('doneToday')}</Text>
           </ProgressRing>
 
           <View style={{ flex: 1, gap: space.md }}>
-            <Text variant="h3" tone="onPrimary">{motivation}</Text>
+            <PixelSprout />
+            <Text variant="h3">{motivation}</Text>
             {streak > 0 && (
               <Sticker
                 fill={palette.sun}
@@ -119,6 +124,20 @@ export default function HomeScreen() {
         </View>
       </Card>
 
+      <WeekStrip tasks={history} />
+
+      <View style={{ flexDirection: 'row', marginBottom: space.md }}>
+        <Chip
+          label={t('searchTasks')}
+          selected={searching}
+          onPress={() => {
+            if (searching) { setQuery(''); setCategory(null); }
+            setSearching(!searching);
+          }}
+        />
+      </View>
+      {searching && (
+      <View>
       <TextInput
         value={query}
         onChangeText={setQuery}
@@ -133,6 +152,8 @@ export default function HomeScreen() {
           <Chip key={c.id} label={t(c.label)} selected={category === c.id} color={palette.lilac} onPress={() => setCategory(category === c.id ? null : c.id)} />
         ))}
       </View>
+      </View>
+      )}
 
       <ScrollView
         horizontal

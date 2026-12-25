@@ -35,3 +35,6 @@ System/Light/Dark, custom colour editor with preview and contrast warning, save/
 
 ## Customisation
 Font (modern/serif/system), card corners and density, stored on the device. Text inputs keep the default font. Type check and existing tests only.
+
+## Screen redesign: Home
+Tagline, Little Sprout, lighter progress card, 7-day strip, search and categories behind a button. Type check only. Other screens not yet redesigned.
