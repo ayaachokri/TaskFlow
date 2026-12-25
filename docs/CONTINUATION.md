@@ -1,0 +1,11 @@
+# Continuation report
+## Phase 1 (notifications)
+Fixed: reminder setting was ignored; reopened tasks lost reminders; editing a completed task scheduled reminders; a scheduling failure after saving reported "create failed".
+Verified: `npx tsc --noEmit`, `node --experimental-strip-types tests/reminders.test.mjs` (planning logic only).
+Not verified: delivery on an Android device; Firebase reads/writes.
+Limits: Android may delay inexact alarms; reminders for changes made on another device update when this app is opened.
+## Next
+1. Points: derived from currently completed tasks, so deleting one removes its points. Add a per-user reward ledger keyed by task id, backfilled from completed tasks; add history.
+2. Add Firestore security rules to the repo (none included) and check the console's rules.
+3. Tasks: categories (optional field, no migration), search/filter/sort review, offline saves that wait forever.
+4. Planning, statistics, UI review of every screen; then device testing and README roadmap.

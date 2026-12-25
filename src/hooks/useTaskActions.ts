@@ -53,7 +53,7 @@ export function useTaskActions() {
         style: 'destructive',
         onPress: async () => {
           animateList();
-          const { error } = await deleteTask(task.id, task.notificationIds);
+          const { error } = await deleteTask(task.id);
           if (error) Alert.alert(t('error'), localize(error, t));
         },
       },

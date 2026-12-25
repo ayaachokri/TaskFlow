@@ -172,3 +172,4 @@ Computer Science Student | Mobile Development | Software Engineering
   <br/>
   <sub>TaskFlow — Make every little step count. ✦</sub>
 </p>
+See [docs/CONTINUATION.md](docs/CONTINUATION.md) for progress and next steps.

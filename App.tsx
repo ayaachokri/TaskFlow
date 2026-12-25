@@ -10,11 +10,17 @@ import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { AuthProvider } from './src/context/AuthContext';
 import { SettingsProvider } from './src/context/SettingsContext';
 import RootNavigator from './src/navigation/RootNavigator';
+import { useReminderSync } from './src/hooks/useReminderSync';
 
 // The status bar now follows the app theme, not just the phone's light/dark setting.
 function ThemedStatusBar() {
   const { isDark } = useTheme();
   return <StatusBar style={isDark ? 'light' : 'dark'} />;
+}
+
+function ReminderSync() {
+  useReminderSync();
+  return null;
 }
 
 export default function App() {
@@ -36,6 +42,7 @@ export default function App() {
           <AuthProvider>
             <SettingsProvider>
               <ThemedStatusBar />
+              <ReminderSync />
               <RootNavigator />
             </SettingsProvider>
           </AuthProvider>

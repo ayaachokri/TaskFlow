@@ -52,7 +52,6 @@ export default function AddEditTaskScreen({ route, navigation }: Props) {
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
   const [picker, setPicker] = useState<'date' | 'time' | null>(null);
-  const [existingNotificationIds, setExistingNotificationIds] = useState<string[]>([]);
 
   // Reuse subscribeToTasks to grab the one task we're editing, then
   // immediately unsubscribe — avoids a separate getDoc-by-id service function.
@@ -70,7 +69,6 @@ export default function AddEditTaskScreen({ route, navigation }: Props) {
             priority: existing.priority,
             dueDate: existing.dueDate,
           });
-          setExistingNotificationIds(existing.notificationIds);
         }
         setLoading(false);
       },
@@ -87,7 +85,7 @@ export default function AddEditTaskScreen({ route, navigation }: Props) {
 
     setSaving(true);
     const result = isEditing
-      ? await updateTask(taskId!, form, existingNotificationIds)
+      ? await updateTask(taskId!, form)
       : await createTask(user.uid, form);
     setSaving(false);
 
@@ -106,7 +104,7 @@ export default function AddEditTaskScreen({ route, navigation }: Props) {
         text: t('delete'),
         style: 'destructive',
         onPress: async () => {
-          const { error } = await deleteTask(taskId, existingNotificationIds);
+          const { error } = await deleteTask(taskId);
           if (error) Alert.alert(t('error'), localize(error, t));
           else navigation.goBack();
         },

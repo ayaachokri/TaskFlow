@@ -16,7 +16,6 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { Task, TaskFormData } from '../types/task';
-import { scheduleTaskReminders, cancelTaskReminders } from './notificationService';
 import { nextOccurrence } from '../utils/recurrence';
 
 const TASKS_COLLECTION = 'tasks';
@@ -69,7 +68,7 @@ export function subscribeToTasks(
 
 export async function createTask(userId: string, form: TaskFormData): Promise<{ error: string | null }> {
   try {
-    const docRef = await addDoc(collection(db, TASKS_COLLECTION), {
+    await addDoc(collection(db, TASKS_COLLECTION), {
       userId,
       title: form.title.trim(),
       description: form.description.trim(),
@@ -84,28 +83,6 @@ export async function createTask(userId: string, form: TaskFormData): Promise<{ 
       updatedAt: serverTimestamp(),
     });
 
-    // Schedule reminders after creation, since we need the real task
-    // shape (and this keeps notification logic out of the write itself).
-    const ids = await scheduleTaskReminders({
-      id: docRef.id,
-      userId,
-      title: form.title.trim(),
-      description: form.description.trim(),
-      frequency: form.frequency,
-      priority: form.priority,
-      dueDate: form.dueDate,
-      completed: false,
-      completedAt: null,
-      recurrenceNextId: null,
-      notificationIds: [],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    });
-
-    if (ids.length > 0) {
-      await updateDoc(docRef, { notificationIds: ids });
-    }
-
     return { error: null };
   } catch (err) {
     console.error('createTask error:', err);
@@ -115,36 +92,15 @@ export async function createTask(userId: string, form: TaskFormData): Promise<{ 
 
 export async function updateTask(
   taskId: string,
-  form: TaskFormData,
-  previousNotificationIds: string[]
+  form: TaskFormData
 ): Promise<{ error: string | null }> {
   try {
-    // Cancel old reminders first — the due date may have changed entirely.
-    await cancelTaskReminders(previousNotificationIds);
-
-    const newIds = await scheduleTaskReminders({
-      id: taskId,
-      userId: '',
-      title: form.title.trim(),
-      description: form.description.trim(),
-      frequency: form.frequency,
-      priority: form.priority,
-      dueDate: form.dueDate,
-      completed: false,
-      completedAt: null,
-      recurrenceNextId: null,
-      notificationIds: [],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    });
-
     await updateDoc(doc(db, TASKS_COLLECTION, taskId), {
       title: form.title.trim(),
       description: form.description.trim(),
       frequency: form.frequency,
       priority: form.priority,
       dueDate: form.dueDate,
-      notificationIds: newIds,
       updatedAt: serverTimestamp(),
     });
     return { error: null };
@@ -172,9 +128,6 @@ export async function toggleTaskCompletion(
     const taskRef = doc(db, TASKS_COLLECTION, taskId);
 
     if (completed) {
-      // Completing a task means its reminders are pointless — cancel them.
-      await cancelTaskReminders(notificationIds);
-
       const repeats = !!task && task.frequency !== 'once' && !task.recurrenceNextId;
       if (!repeats || !task) {
         await updateDoc(taskRef, {
@@ -211,22 +164,6 @@ export async function toggleTaskCompletion(
         updatedAt: serverTimestamp(),
       });
       await batch.commit();
-
-      // Reminders for the new occurrence. A failure here must not undo the completion.
-      try {
-        const ids = await scheduleTaskReminders({
-          ...task,
-          id: nextRef.id,
-          dueDate: nextDue,
-          completed: false,
-          completedAt: null,
-          recurrenceNextId: null,
-          notificationIds: [],
-        });
-        if (ids.length > 0) await updateDoc(nextRef, { notificationIds: ids });
-      } catch (err) {
-        console.error('scheduling reminders for next occurrence failed:', err);
-      }
       return { error: null, nextDueDate: nextDue };
     }
 
@@ -242,7 +179,6 @@ export async function toggleTaskCompletion(
           // does not create a duplicate series.
           clearLink = false;
         } else {
-          await cancelTaskReminders(child.data().notificationIds ?? []);
           batch.delete(childRef);
         }
       }
@@ -262,9 +198,8 @@ export async function toggleTaskCompletion(
   }
 }
 
-export async function deleteTask(taskId: string, notificationIds: string[]): Promise<{ error: string | null }> {
+export async function deleteTask(taskId: string): Promise<{ error: string | null }> {
   try {
-    await cancelTaskReminders(notificationIds);
     await deleteDoc(doc(db, TASKS_COLLECTION, taskId));
     return { error: null };
   } catch (err) {

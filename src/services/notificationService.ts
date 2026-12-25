@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
-import { Task } from '../types/task';
+import type { PlannedReminder } from '../utils/reminders';
 import { SchedulableTriggerInputTypes } from 'expo-notifications';
 
 Notifications.setNotificationHandler({
@@ -37,49 +37,30 @@ export async function requestNotificationPermissions(): Promise<boolean> {
   return finalStatus === 'granted';
 }
 
-// Two reminders per task with a due date: 1 day before, 1 hour before.
-// Returns the scheduled notification IDs so they can be canceled later.
-export async function scheduleTaskReminders(task: Task): Promise<string[]> {
-  if (!task.dueDate) return [];
+// Serialised so two quick task changes cannot interleave and leave stale reminders.
+let queue: Promise<void> = Promise.resolve();
 
-  const due = new Date(task.dueDate);
-  const now = new Date();
-  const ids: string[] = [];
-
-  const oneDayBefore = new Date(due.getTime() - 24 * 60 * 60 * 1000);
-  const oneHourBefore = new Date(due.getTime() - 60 * 60 * 1000);
-
-  if (oneDayBefore > now) {
-    const id = await Notifications.scheduleNotificationAsync({
-      content: {
-        title: 'Task due tomorrow',
-        body: task.title,
-      },
-      trigger:{
-        type: SchedulableTriggerInputTypes.DATE,
-        date: oneDayBefore,
-      }
-    });
-    ids.push(id);
-  }
-
-  if (oneHourBefore > now) {
-    const id = await Notifications.scheduleNotificationAsync({
-      content: {
-        title: 'Task due in 1 hour',
-        body: task.title,
-      },
-      trigger: {
-        type: SchedulableTriggerInputTypes.DATE,
-        date: oneHourBefore,
-      }
-    });
-    ids.push(id);
-  }
-
-  return ids;
-}
-
-export async function cancelTaskReminders(notificationIds: string[]): Promise<void> {
-  await Promise.all(notificationIds.map((id) => Notifications.cancelScheduledNotificationAsync(id)));
+export function syncReminders(planned: PlannedReminder[]): Promise<void> {
+  queue = queue.then(async () => {
+    const { status } = await Notifications.getPermissionsAsync();
+    if (status !== 'granted') return;
+    const pending = await Notifications.getAllScheduledNotificationsAsync();
+    const sig = (p: PlannedReminder) => `${p.date}|${p.body}`;
+    const wanted = new Map(planned.map((p) => [p.id, sig(p)]));
+    const kept = new Set<string>();
+    for (const n of pending) {
+      // Anything outdated (including reminders scheduled by older app versions) is cancelled.
+      if (wanted.get(n.identifier) === n.content.data?.sig) kept.add(n.identifier);
+      else await Notifications.cancelScheduledNotificationAsync(n.identifier);
+    }
+    for (const p of planned) {
+      if (kept.has(p.id)) continue;
+      await Notifications.scheduleNotificationAsync({
+        identifier: p.id,
+        content: { title: p.title, body: p.body, data: { sig: sig(p) } },
+        trigger: { type: SchedulableTriggerInputTypes.DATE, date: p.date, channelId: 'default' },
+      });
+    }
+  }).catch((err) => console.warn('reminder sync failed:', err));
+  return queue;
 }

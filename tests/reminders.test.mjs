@@ -1,0 +1,11 @@
+import assert from 'node:assert';
+import { planReminders } from '../src/utils/reminders.ts';
+const now = Date.now(), H = 3600000;
+const t = (o) => ({ id: 'a', title: 'x', completed: false, dueDate: new Date(now + 48*H).toISOString(), ...o });
+assert.equal(planReminders([t()], true, now).length, 2);
+assert.equal(planReminders([t()], false, now).length, 0);
+assert.equal(planReminders([t({ completed: true })], true, now).length, 0);
+assert.equal(planReminders([t({ dueDate: null })], true, now).length, 0);
+assert.equal(planReminders([t({ dueDate: new Date(now + 2*H).toISOString() })], true, now)[0].id, 'task:a:hour');
+assert.equal(planReminders(Array.from({length: 50}, (_, i) => t({ id: String(i) })), true, now).length, 60);
+console.log('reminder tests passed');
