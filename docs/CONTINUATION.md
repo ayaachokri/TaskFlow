@@ -29,3 +29,6 @@ Open: device and Firebase testing, successful EAS build, notification delivery, 
 
 ## Botanical redesign, step 1
 Seven botanical themes added to the existing theme picker; existing themes and saved choices are kept. Type check and contrast test only. Next: System mode, custom theme editor, typography, screens, garden.
+
+## Theme controls
+System/Light/Dark, custom colour editor with preview and contrast warning, save/copy/delete personal themes. Custom themes are stored on the device only (not synced). Type check and existing tests only; UI not tried on a phone.

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, Switch, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTheme } from '../context/ThemeContext';
+import ThemeControls from '../components/ThemeControls';
 import { useAuth } from '../context/AuthContext';
 import { logoutUser } from '../services/authService';
 import { useSettings } from '../hooks/useSettings';
@@ -69,6 +70,7 @@ export default function SettingsScreen({ navigation }: Props) {
   return (
     <Screen title={t('settings')} {...back}>
       <Text variant="label" tone="muted" style={{ marginBottom: space.md }}>{t('theme')}</Text>
+      <ThemeControls onSelect={handleThemeSelect} />
       <Card padding={space.md} style={{ marginBottom: space.xl }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, justifyContent: 'center' }}>
           {themes.map((def) => {
