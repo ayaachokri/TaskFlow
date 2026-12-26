@@ -6,7 +6,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   icon: './assets/icon1.png',           // 1024x1024
   splash: {
     image: './assets/splash.png',
-    backgroundColor: '#6366F1',
+    backgroundColor: '#F5F0E5',
   },
   name: 'TaskFlow',
   slug: 'task-flow',
@@ -14,6 +14,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: 'com.ayaa.taskflow',
   },
   android: {
+    adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#F5F0E5' },
     package: 'com.ayaa.taskflow',
   },
   plugins: [
@@ -21,7 +22,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-notifications',
       {
         icon: './src/assets/notification-icon.png',
-        color: '#6366F1',
+        color: '#526B50',
       },
     ],
   ],

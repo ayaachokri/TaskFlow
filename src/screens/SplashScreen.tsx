@@ -13,8 +13,7 @@ export default function SplashScreen({ navigation }: Props) {
   return (
     <Screen scroll={false}>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <Logo size={112} />
-        <Text variant="display" style={{ marginTop: space.xxl, textAlign: 'center' }}>TaskFlow</Text>
+        <Logo size={240} />
         <Text tone="muted" style={{ marginTop: space.md, textAlign: 'center', maxWidth: 280 }}>{t('tagline')}</Text>
       </View>
       <View style={{ gap: space.md }}>
