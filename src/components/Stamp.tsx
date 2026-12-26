@@ -1,11 +1,13 @@
+import PixelArt from './PixelArt';
 import React, { useEffect, useRef } from 'react';
 import { Animated, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useTranslation } from '../hooks/useTranslation';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { Achievement } from '../utils/achievements';
-import { Icon, Sticker, Text, space } from '../design';
+import { Icon, Text, space } from '../design';
 
+const PLATES = ['stage1', 'tulip', 'tree', 'mushroom', 'sunflower', 'butterfly', 'goldenBloom'];
 const TILTS = [-5, 4, -3, 6, -6, 3, -4];
 
 /** A collectible achievement "stamp": bright and slightly tilted when earned, plain and locked otherwise. */
@@ -32,15 +34,23 @@ export default function Stamp({ achievement, index }: { achievement: Achievement
       style={{ width: '33.333%', alignItems: 'center', marginBottom: space.lg, paddingHorizontal: 4 }}
     >
       <Animated.View style={{ opacity: pop.interpolate({ inputRange: [0.4, 1], outputRange: [0, 1], extrapolate: 'clamp' }), transform: [{ scale: pop }, { rotate: a.unlocked ? `${TILTS[index % TILTS.length]}deg` : '0deg' }] }}>
-        <Sticker
-          fill={a.unlocked ? palette[a.color] : palette.card}
-          borderRadius={40}
-          offset={a.unlocked ? 4 : 2}
-          shadowColor={a.unlocked ? undefined : palette.primarySoft}
-          faceStyle={{ width: 76, height: 76, alignItems: 'center', justifyContent: 'center', borderStyle: a.unlocked ? 'solid' : 'dashed' }}
+        <View
+          style={{
+            width: 80, height: 92, alignItems: 'center', justifyContent: 'center',
+            borderTopLeftRadius: 40, borderTopRightRadius: 40, borderBottomLeftRadius: 8, borderBottomRightRadius: 8,
+            backgroundColor: a.unlocked ? palette.primarySoft : 'transparent',
+            borderWidth: a.unlocked ? 2 : 1, borderColor: a.unlocked ? palette.sun : palette.border,
+          }}
         >
-          <Icon name={a.unlocked ? a.icon : 'lock'} size={32} color={a.unlocked ? palette.onSticker : palette.textSecondary} />
-        </Sticker>
+          <View style={{ opacity: a.unlocked ? 1 : 0.25 }}>
+            <PixelArt name={PLATES[index % PLATES.length]} pixel={6} />
+          </View>
+          {!a.unlocked && (
+            <View style={{ position: 'absolute', right: 6, bottom: 6 }}>
+              <Icon name="lock" size={14} color={palette.textSecondary} />
+            </View>
+          )}
+        </View>
       </Animated.View>
       <Text variant="caption" style={{ marginTop: space.sm, textAlign: 'center', fontFamily: 'DMSans_700Bold' }} numberOfLines={2}>
         {title}

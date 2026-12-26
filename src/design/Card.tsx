@@ -34,16 +34,18 @@ interface Props {
 
 export default function Card({ children, tone = 'default', onPress, padding = space.lg, offset = 4, style, accessibilityLabel }: Props) {
   const { palette, appearance } = useTheme();
+  const big = CARD_RADIUS[appearance.corners];
+  const small = Math.min(6, big);
   return (
     <Sticker
       fill={toneFill(palette, tone)}
-      borderRadius={CARD_RADIUS[appearance.corners]}
+      borderRadius={big}
       offset={offset}
       onPress={onPress}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole={onPress ? 'button' : 'none'}
       style={style}
-      faceStyle={{ padding: padding * DENSITY[appearance.density] }}
+      faceStyle={{ padding: padding * DENSITY[appearance.density], borderWidth: tone === 'default' ? 1 : 0, borderColor: palette.border, borderTopRightRadius: small, borderBottomLeftRadius: small }}
     >
       {children}
     </Sticker>

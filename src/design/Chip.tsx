@@ -18,19 +18,19 @@ interface Props {
 
 export default function Chip({ label, selected, onPress, color, icon, style }: Props) {
   const { palette } = useTheme();
-  const fill = selected ? color ?? palette.primary : palette.card;
+  const fill = selected ? color ?? palette.primary : palette.primarySoft;
   const textColor = selected ? readableOn(fill) : palette.text;
   return (
     <Sticker
       fill={fill}
-      borderRadius={palette.botanical ? radius.sm : radius.pill}
+      borderRadius={radius.md}
       offset={2}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!selected }}
       style={style}
-      faceStyle={{ minHeight: HIT - 4, paddingHorizontal: space.lg, justifyContent: 'center' }}
+      faceStyle={{ minHeight: HIT - 4, paddingHorizontal: space.md, justifyContent: 'center', borderWidth: 0, borderTopRightRadius: 3, borderBottomLeftRadius: 3 }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
         {icon && <Icon name={icon} size={16} color={textColor} />}

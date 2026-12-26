@@ -53,3 +53,6 @@ Original layered scene (scripts/make_garden_art.py, assets/garden). Seasonal tog
 
 ## Redesign pass
 Journal component style on all themes, migration off cached Moonlight, new day/dusk colours, new tab bar. Not yet seen on device.
+
+## Component reshape
+Leaf-cornered panels and tags, task rows instead of boxed cards, botanical achievement plates. Not yet seen on device.

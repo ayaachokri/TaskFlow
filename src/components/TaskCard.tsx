@@ -7,7 +7,7 @@ import { useReduceMotion } from '../hooks/useReduceMotion';
 import { Task } from '../types/task';
 import { TranslationKey } from '../constants/translations';
 import { dayLabel, formatTime } from '../utils/dates';
-import { BORDER, Icon, Sticker, Text, radius, space } from '../design';
+import { BORDER, Icon, Text, radius, space } from '../design';
 
 interface Props {
   task: Task;
@@ -22,7 +22,7 @@ const FREQ_KEYS: Record<Task['frequency'], TranslationKey> = {
   weekly: 'freqWeekly',
   monthly: 'freqMonthly',
 };import { CATEGORIES } from '../constants/categories';
-import { CARD_RADIUS, DENSITY } from '../design/appearance';
+import { DENSITY } from '../design/appearance';
 
 const PRIO_KEYS: Record<Task['priority'], TranslationKey> = {
   low: 'prioLow',
@@ -78,27 +78,25 @@ export default function TaskCard({ task, onToggle, onPress, onDelete }: Props) {
   }
 
   return (
-    <View style={{ marginBottom: space.md }}>
+    <View style={{ borderBottomWidth: 1, borderBottomColor: palette.border }}>
       <Swipeable renderRightActions={renderRightAction} overshootRight={false}>
-        <Sticker
-          fill={palette.card}
-          borderRadius={CARD_RADIUS[appearance.corners]}
+        <Pressable
+          accessibilityRole="button"
           onPress={() => onPress(task)}
           accessibilityLabel={`${task.title}, ${t(PRIO_KEYS[task.priority])}${dueText ? `, ${dueText}` : ''}`}
-          style={{ opacity: task.completed ? 0.62 : 1 }}
-          faceStyle={{ flexDirection: 'row', alignItems: 'stretch', overflow: 'hidden' }}
+          style={{ flexDirection: 'row', alignItems: 'stretch', backgroundColor: palette.background, opacity: task.completed ? 0.55 : 1 }}
         >
-          {/* priority "bookmark" tab */}
-          <View style={{ width: 12, backgroundColor: palette.priority[task.priority], borderRightWidth: BORDER, borderRightColor: palette.ink }} />
+          {/* priority ribbon */}
+          <View style={{ width: 4, marginVertical: space.md, borderRadius: 2, backgroundColor: palette.priority[task.priority] }} />
 
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', padding: space.md * DENSITY[appearance.density], gap: space.md }}>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingVertical: space.md * DENSITY[appearance.density], paddingLeft: space.md, gap: space.md }}>
             <Pressable
               onPress={() => onToggle(task)}
               hitSlop={8}
               accessibilityRole="checkbox"
               accessibilityLabel={task.completed ? t('markDone') : task.title}
               accessibilityState={{ checked: task.completed }}
-              style={{ width: 30, height: 30, borderRadius: 10, borderWidth: BORDER, borderColor: palette.ink, backgroundColor: palette.background }}
+              style={{ width: 28, height: 28, borderTopLeftRadius: 14, borderBottomRightRadius: 14, borderTopRightRadius: 3, borderBottomLeftRadius: 3, borderWidth: 1.5, borderColor: palette.primary }}
             >
               <Animated.View
                 style={{
@@ -107,10 +105,8 @@ export default function TaskCard({ task, onToggle, onPress, onDelete }: Props) {
                   left: -BORDER,
                   right: -BORDER,
                   bottom: -BORDER,
-                  borderRadius: 10,
+                  borderTopLeftRadius: 14, borderBottomRightRadius: 14, borderTopRightRadius: 3, borderBottomLeftRadius: 3,
                   backgroundColor: palette.mint,
-                  borderWidth: BORDER,
-                  borderColor: palette.ink,
                   alignItems: 'center',
                   justifyContent: 'center',
                   opacity: stampOpacity,
@@ -157,7 +153,7 @@ export default function TaskCard({ task, onToggle, onPress, onDelete }: Props) {
               </View>
             </View>
           </View>
-        </Sticker>
+        </Pressable>
       </Swipeable>
     </View>
   );
