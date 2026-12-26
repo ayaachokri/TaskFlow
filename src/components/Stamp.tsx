@@ -1,4 +1,4 @@
-import PixelArt from './PixelArt';
+import Art from './Art';
 import React, { useEffect, useRef } from 'react';
 import { Animated, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
@@ -43,7 +43,7 @@ export default function Stamp({ achievement, index }: { achievement: Achievement
           }}
         >
           <View style={{ opacity: a.unlocked ? 1 : 0.25 }}>
-            <PixelArt name={PLATES[index % PLATES.length]} pixel={6} />
+            <Art name={PLATES[index % PLATES.length]} size={48} />
           </View>
           {!a.unlocked && (
             <View style={{ position: 'absolute', right: 6, bottom: 6 }}>

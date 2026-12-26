@@ -15,13 +15,13 @@ import { getCurrentStreak } from '../utils/stats';
 import { localeFor } from '../utils/dates';
 import { buildSections, TaskBucket, TaskFilter, TaskSection, TaskSort, todayProgress } from '../utils/taskGroups';
 import TaskCard from '../components/TaskCard';
-import PixelSprout from '../components/PixelSprout';
+import Art from '../components/Art';
 import WeekStrip from '../components/WeekStrip';
 import GardenPreview from '../components/GardenPreview';
 import { useSettings } from '../hooks/useSettings';
 import { searchTasks } from '../utils/search';
 import { CATEGORIES } from '../constants/categories';
-import { Card, Chip, EmptyState, Icon, IconButton, ProgressRing, Screen, Skeleton, Sticker, Text, space, BORDER } from '../design';
+import { Card, Chip, EmptyState, Icon, IconButton, Screen, Skeleton, Text, space, BORDER } from '../design';
 
 const FILTERS: { id: TaskFilter; label: TranslationKey }[] = [
   { id: 'all', label: 'filterAll' },
@@ -93,39 +93,30 @@ export default function HomeScreen() {
         <IconButton icon="sliders" label={t('settings')} onPress={() => navigation.navigate('Settings')} />
       </View>
 
-      <Card padding={space.lg} style={{ marginBottom: space.xl }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
-          <ProgressRing
-            size={112}
-            stroke={13}
-            progress={total === 0 ? 0 : done / total}
-            color={palette.primary}
-            trackColor={palette.primarySoft}
-          >
+      {/* journal entry: today's plant grows with today's completions */}
+      <View style={{ marginBottom: space.xl }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.lg }}>
+          <Art name={`stage${total === 0 ? 0 : 1 + Math.floor((done / total) * 2)}`} size={112} />
+          <View style={{ flex: 1, gap: space.xs }}>
             <Text variant="h1">{total === 0 ? '–' : `${done}/${total}`}</Text>
-            <Text variant="caption" tone="muted">{total === 0 ? t('nothingPlanned') : t('doneToday')}</Text>
-          </ProgressRing>
-
-          <View style={{ flex: 1, gap: space.md }}>
-            <PixelSprout />
-            <Text variant="h3">{motivation}</Text>
+            <Text variant="small" tone="muted">{total === 0 ? t('nothingPlanned') : t('doneToday')}</Text>
             {streak > 0 && (
-              <Sticker
-                fill={palette.sun}
-                borderRadius={999}
-                offset={3}
-                style={{ alignSelf: 'flex-start' }}
-                faceStyle={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, paddingVertical: 6 }}
-              >
-                <Icon name="flame" size={16} color={palette.onSticker} filled />
-                <Text variant="caption" tone="onSticker" style={{ fontFamily: 'DMSans_700Bold' }}>
-                  {t('streakDays').replace('{n}', String(streak))}
-                </Text>
-              </Sticker>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Icon name="flame" size={16} color={palette.primary} filled />
+                <Text variant="caption">{t('streakDays').replace('{n}', String(streak))}</Text>
+              </View>
             )}
           </View>
         </View>
-      </Card>
+        <View
+          accessibilityRole="progressbar"
+          accessibilityValue={{ min: 0, max: total, now: done }}
+          style={{ height: 6, borderRadius: 3, backgroundColor: palette.primarySoft, marginVertical: space.md, overflow: 'hidden' }}
+        >
+          <View style={{ height: 6, width: `${total === 0 ? 0 : (done / total) * 100}%`, backgroundColor: palette.primary }} />
+        </View>
+        <Text variant="h3">{motivation}</Text>
+      </View>
 
       <WeekStrip tasks={history} />
 

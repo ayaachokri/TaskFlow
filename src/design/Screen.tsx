@@ -36,7 +36,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-/** Shared page frame: themed background, dot-grid, safe-area-aware header with optional back button. */import PixelArt from '../components/PixelArt';
+/** Shared page frame: themed background, dot-grid, safe-area-aware header with optional back button. */import Art from '../components/Art';
 
 export default function Screen({ title, subtitle, onBack, backLabel = 'Back', backIcon = 'chevronLeft', right, scroll = true, tabbed, children }: Props) {
   const { palette } = useTheme();
@@ -62,7 +62,7 @@ export default function Screen({ title, subtitle, onBack, backLabel = 'Back', ba
       {!palette.botanical && <DotGrid color={withAlpha(palette.ink, 0.13)} />}
       {/* faint pressed-flower sprig in the page corner */}
       <View pointerEvents="none" style={{ position: 'absolute', top: 36, right: -14, opacity: 0.14 }}>
-        <PixelArt name="stage3" pixel={14} />
+        <Art name="stage3" size={112} />
       </View>
       {scroll ? (
         <ScrollView

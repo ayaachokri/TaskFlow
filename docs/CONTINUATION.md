@@ -56,3 +56,6 @@ Journal component style on all themes, migration off cached Moonlight, new day/d
 
 ## Component reshape
 Leaf-cornered panels and tags, task rows instead of boxed cards, botanical achievement plates. Not yet seen on device.
+
+## Botanical Storybook
+Pixel art replaced by original watercolor-style PNGs (scripts/make_storybook_art.py); new day/dusk palette. The TabBar and layouts are unchanged in this step. Not yet seen on device.

@@ -5,7 +5,7 @@ import { useTranslation } from '../hooks/useTranslation';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { Achievement } from '../utils/achievements';
 import Confetti from './Confetti';
-import PixelArt from './PixelArt';
+import Art from './Art';
 import { effects } from '../services/effects';
 import { Button, Icon, Sticker, Text, space } from '../design';
 
@@ -46,7 +46,7 @@ export default function CelebrationModal({ item, onClose }: { item: CelebrationI
           {!reduce && <Confetti />}
           <Sticker fill={palette.card} borderRadius={28} offset={6} style={{ width: '100%', maxWidth: 340 }} faceStyle={{ padding: space.xl, alignItems: 'center' }}>
             <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`${heading} ${title}. ${body}`} style={{ alignItems: 'center' }}>
-              {isStamp && <PixelArt name="goldenBloom" pixel={4} />}
+              {isStamp && <Art name="goldenBloom" size={32} />}
               <Text variant="label" tone="muted">{heading}</Text>
               <Animated.View style={{ marginVertical: space.xl, transform: [{ scale }, { rotate: '-8deg' }] }}>
                 <Sticker fill={fill} borderRadius={64} offset={5} faceStyle={{ width: 128, height: 128, alignItems: 'center', justifyContent: 'center' }}>

@@ -10,7 +10,7 @@ import { useTranslation } from '../hooks/useTranslation';
 import { updateSettings } from '../services/settingsService';
 import { getLongestStreak, getTotalCompleted } from '../utils/stats';
 import { PLANTS, STAGES, stageFor, unlocked } from '../utils/garden';
-import PixelArt from '../components/PixelArt';
+import Art from '../components/Art';
 import GardenScene from '../components/GardenScene';
 import { Card, Chip, ProgressBar, Screen, Text } from '../design';
 import { space } from '../design/tokens';
@@ -54,7 +54,7 @@ export default function GardenScreen({ navigation }: NativeStackScreenProps<Root
         return (
           <Card key={p.id} padding={space.md} style={{ marginBottom: space.md }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-              <View style={{ opacity: open ? 1 : 0.25 }}><PixelArt name={p.id} /></View>
+              <View style={{ opacity: open ? 1 : 0.25 }}><Art name={p.id} /></View>
               <View style={{ flex: 1 }}>
                 <Text variant="bodyBold">{t(p.id)}</Text>
                 <Text variant="caption" tone="muted">

@@ -17,8 +17,8 @@ export interface ThemeDefinition {
 }
 
 export const THEMES: ThemeDefinition[] = [
-  { id: 'botanical-day', name: 'Botanical Day', colors: { background: '#F4F0E5', surface: '#EAE5D7', text: '#303A2D', textSecondary: '#636B55', primary: '#304B35', border: '#D9D5C6', card: '#FAF8F0', isDark: false, botanical: true } },
-  { id: 'midnight-forest', name: 'Midnight Forest', colors: { background: '#19231C', surface: '#304033', text: '#EEEBDD', textSecondary: '#B1B5A3', primary: '#8CA77C', border: '#435242', card: '#263329', isDark: true, botanical: true } },
+  { id: 'botanical-day', name: 'Botanical Day', colors: { background: '#F5F0E5', surface: '#E9DFC9', text: '#344B3C', textSecondary: '#665D48', primary: '#526B50', border: '#DDD2BA', card: '#FAF6EC', isDark: false, botanical: true } },
+  { id: 'midnight-forest', name: 'Midnight Forest', colors: { background: '#1C271F', surface: '#303D30', text: '#F0E9D8', textSecondary: '#B5B99A', primary: '#8FA887', border: '#3E4C3C', card: '#253127', isDark: true, botanical: true } },
   { id: 'wasabi-meadow', name: 'Wasabi Meadow', colors: { background: '#FAF8E8', surface: '#ECF0C9', text: '#2F4224', textSecondary: '#66744A', primary: '#6E8B2E', border: '#DADFAE', card: '#FFFEF4', isDark: false, botanical: true } },
   { id: 'sakura-garden', name: 'Sakura Garden', colors: { background: '#FBF3F1', surface: '#F4DFDF', text: '#4A3438', textSecondary: '#86676C', primary: '#A45D6E', border: '#EACDCF', card: '#FFFBF9', isDark: false, botanical: true } },
   { id: 'enchanted-forest', name: 'Enchanted Forest', colors: { background: '#17201A', surface: '#2A3526', text: '#ECE6CF', textSecondary: '#B3AC8C', primary: '#C2A35A', border: '#3E4A34', card: '#212A1F', isDark: true, botanical: true } },
