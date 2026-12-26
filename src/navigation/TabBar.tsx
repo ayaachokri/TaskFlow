@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import { useTranslation } from '../hooks/useTranslation';
 import { useReduceMotion } from '../hooks/useReduceMotion';
-import { BORDER, Icon, IconName, Sticker, Text, space } from '../design';
+import { Icon, IconName, Sticker, Text, space } from '../design';
 import { TranslationKey } from '../constants/translations';
 import { effects } from '../services/effects';
 
@@ -42,14 +42,14 @@ function TabItem({ name, focused, onPress }: { name: string; focused: boolean; o
         style={{
           paddingHorizontal: 16,
           paddingVertical: 6,
-          borderRadius: 16,
-          borderWidth: BORDER,
-          borderColor: focused ? palette.ink : 'transparent',
-          backgroundColor: focused ? palette.primary : 'transparent',
+          borderRadius: 10,
+          borderBottomWidth: 2,
+          borderBottomColor: focused ? palette.sun : 'transparent', // gold bookmark
+          backgroundColor: focused ? palette.primarySoft : 'transparent',
         }}
       >
         <Animated.View style={{ transform: [{ scale: pop }] }}>
-          <Icon name={meta.icon} size={22} color={focused ? palette.onPrimary : palette.textSecondary} />
+          <Icon name={meta.icon} size={22} color={focused ? palette.text : palette.textSecondary} />
         </Animated.View>
       </View>
       <Text variant="caption" tone={focused ? 'text' : 'muted'} style={{ marginTop: 2, fontFamily: focused ? 'DMSans_700Bold' : undefined }}>
@@ -77,15 +77,17 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
   const mid = Math.ceil(items.length / 2);
   const addButton = (
     <View key="add" style={{ width: 76, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ borderWidth: 2, borderColor: palette.sun, borderRadius: 20, padding: 2 }}>
       <Sticker
         fill={palette.primary}
-        borderRadius={28}
+        borderRadius={16}
         onPress={() => (navigation as any).navigate('AddEditTask')}
         accessibilityLabel={t('addTask')}
-        faceStyle={{ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}
+        faceStyle={{ width: 50, height: 50, alignItems: 'center', justifyContent: 'center' }}
       >
         <Icon name="plus" size={28} color={palette.onPrimary} strokeWidth={3} />
       </Sticker>
+      </View>
     </View>
   );
 
@@ -95,8 +97,8 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: palette.card,
-        borderTopWidth: BORDER,
-        borderTopColor: palette.ink,
+        borderTopWidth: 1,
+        borderTopColor: palette.border,
         paddingTop: space.sm,
         paddingBottom: Math.max(insets.bottom, space.sm),
         paddingHorizontal: space.sm,

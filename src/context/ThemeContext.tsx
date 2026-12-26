@@ -47,7 +47,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       .then((raw) => raw && setCustom(JSON.parse(raw)))
       .catch(() => {});
     AsyncStorage.getItem(THEME_STORAGE_KEY)
-      .then((saved) => saved && setThemeIdState(saved))
+      .then(async (saved) => {
+        // One-time move off the old automatic navy theme, which was cached on the phone.
+        const moved = await AsyncStorage.getItem('taskflow.botanicalDefault');
+        if (!moved) await AsyncStorage.setItem('taskflow.botanicalDefault', '1');
+        if (saved) setThemeIdState(!moved && saved === 'moonlight' ? 'system' : saved);
+      })
       .catch(() => {});
   }, []);
 

@@ -50,3 +50,6 @@ Botanical themes: thin sage outlines, no hard shadows or dot grid, less rounded 
 
 ## Cottage garden art
 Original layered scene (scripts/make_garden_art.py, assets/garden). Seasonal toggle removed until the scene has seasonal layers. Not yet viewed on a device.
+
+## Redesign pass
+Journal component style on all themes, migration off cached Moonlight, new day/dusk colours, new tab bar. Not yet seen on device.

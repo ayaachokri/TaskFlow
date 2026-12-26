@@ -79,6 +79,7 @@ const GARDEN_DARK = { sun: '#D4B968', coral: '#CE8872', mint: '#8FB583', sky: '#
 
 /** Derives every extra token from the existing 7-colour theme, so all 20 themes keep working. */
 export function buildPalette(theme: Theme): Palette {
+  theme = { ...theme, botanical: true };
   const s = theme.botanical
     ? theme.isDark ? GARDEN_DARK : GARDEN_LIGHT
     : theme.isDark ? STICKERS_DARK : STICKERS_LIGHT;

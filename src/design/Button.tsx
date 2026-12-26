@@ -51,7 +51,7 @@ export default function Button({
   return (
     <Sticker
       fill={fill}
-      borderRadius={radius.lg}
+      borderRadius={radius.sm}
       onPress={onPress}
       disabled={isDisabled}
       accessibilityLabel={label}
