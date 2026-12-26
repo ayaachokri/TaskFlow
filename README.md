@@ -1,175 +1,203 @@
-# ✦ TaskFlow
+<div align="center">
 
-### Turn your plans into progress. One task at a time.
+<img src="assets/logo.png" alt="Task Flow logo" width="220">
 
-<p align="center">
-  <img src="https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-2E8B57?style=for-the-badge&labelColor=182C25" />
-  <img src="https://img.shields.io/badge/PLATFORM-ANDROID-9ACD66?style=for-the-badge&labelColor=182C25" />
-  <img src="https://img.shields.io/badge/LICENSE-MIT-F4D35E?style=for-the-badge&labelColor=182C25" />
-</p>
+# TaskFlow
 
-<p align="center">
-  <em>A little organization, a little motivation, and a whole lot of progress.</em>
-</p>
+**Grow at your own pace.**
 
----
+A mobile productivity app that turns finished tasks into points, stamps and a small watercolor garden.
 
-## 🌱 About the Project
+![React Native](https://img.shields.io/badge/React_Native-0.81-526B50?logo=react&logoColor=white)
+![Expo](https://img.shields.io/badge/Expo-SDK_54-344B3C?logo=expo&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-6F8A5E?logo=typescript&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-12-B8795D?logo=firebase&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Android-79634D?logo=android&logoColor=white)
 
-**TaskFlow** is a mobile productivity application designed to make task management more engaging, organized, and rewarding.
+[Preview](#preview) · [Features](#features) · [Architecture](#architecture) · [Getting started](#getting-started)
 
-Instead of simply checking things off a list, TaskFlow encourages users to build productive habits, organize their responsibilities, monitor their progress, and celebrate their achievements.
-
-Whether it's a small daily task or a long-term goal, TaskFlow helps turn intentions into action.
-
-> ✨ Productivity shouldn't feel like a chore. It should feel like progress.
+</div>
 
 ---
 
-## ✨ Features
+## Preview
 
-| Feature | Description |
+<table>
+  <tr><td align="center" valign="top" width="25%"><img src="docs/screenshots/welcome.jpg" alt="Welcome" width="200"><br><sub><b>Welcome</b><br>Sign up or log in</sub></td><td align="center" valign="top" width="25%"><img src="docs/screenshots/home.jpg" alt="Today" width="200"><br><sub><b>Today</b><br>Daily progress and garden</sub></td><td align="center" valign="top" width="25%"><img src="docs/screenshots/task-list.jpg" alt="Tasks" width="200"><br><sub><b>Tasks</b><br>Search, filters, overdue</sub></td><td align="center" valign="top" width="25%"><img src="docs/screenshots/planning.jpg" alt="Plan" width="200"><br><sub><b>Plan</b><br>Day, week and month</sub></td></tr>
+  <tr><td align="center" valign="top" width="25%"><img src="docs/screenshots/add-task.jpg" alt="New task" width="200"><br><sub><b>New task</b><br>Priority, category, repeat</sub></td><td align="center" valign="top" width="25%"><img src="docs/screenshots/rewards.jpg" alt="Rewards" width="200"><br><sub><b>Rewards</b><br>Points, levels, stamps</sub></td><td align="center" valign="top" width="25%"><img src="docs/screenshots/statistics.jpg" alt="Statistics" width="200"><br><sub><b>Statistics</b><br>Rates and streaks</sub></td><td align="center" valign="top" width="25%"><img src="docs/screenshots/profile.jpg" alt="Me" width="200"><br><sub><b>Me</b><br>Garden and shortcuts</sub></td></tr>
+</table>
+
+## About
+
+To-do lists are good at recording what is left and poor at showing what you have achieved. TaskFlow is for students and anyone organizing everyday responsibilities who wants planning to feel calm and progress to feel visible.
+
+What sets it apart is the link between work and reward: completed tasks earn points, advance streaks, unlock stamps and grow a garden. Missing a day never damages the garden.
+
+## Features
+
+| Area | What you can do |
 |:--|:--|
-| 📅 **Daily Planning** | Organize everyday activities and priorities. |
-| 🗓️ **Weekly Planning** | Keep track of responsibilities throughout the week. |
-| 🗓️ **Monthly Planning** | Manage longer-term tasks and objectives. |
-| 🎯 **Task Management** | Create, edit, organize, and complete tasks. |
-| 🏆 **Rewards System** | Stay motivated through a personalized reward experience. |
-| 📊 **Statistics** | Visualize productivity and monitor progress. |
-| 🔔 **Smart Reminders** | Get reminders about upcoming tasks. |
-| 👤 **User Profiles** | Manage personal information and preferences. |
-| 🔐 **Authentication** | Secure account registration and login. |
+| **Tasks** | Create, edit, complete, reopen and delete tasks, with descriptions, priorities and categories (Work, Study, Personal, Health) |
+| **Organization** | Search by title or description, filter by status and category, spot overdue tasks |
+| **Planning** | Day, week and month views, due dates, and daily, weekly or monthly repeats |
+| **Rewards** | 10 points per completed task, levels every 100 points, 7 collectible stamps, and your own rewards to redeem |
+| **Garden** | Five growth stages and unlockable plants based on completed tasks and streaks |
+| **Statistics** | Completion rate, daily, weekly and monthly counts, streaks and charts |
+| **Reminders** | Local notifications one day and one hour before a due time |
+| **Personalization** | System, light and dark modes, 27 built-in themes, custom colors, fonts, card corners and spacing |
+| **Comfort** | English and French, large text, sound and haptic feedback |
+| **Account** | Email and password sign-in, with data stored per user in Cloud Firestore |
 
----
+### Current limitations
 
-## 🎨 Design Philosophy
+- Reminder scheduling is implemented and its planning logic is unit-tested, but delivery has **not yet been verified** in an installed Android build.
+- Custom themes and layout preferences are stored on the device and do not sync.
+- Offline changes are held in memory only, so closing the app before reconnecting loses them.
+- iOS is configured but has not been tested.
 
-TaskFlow combines functionality with an enjoyable user experience.
+## Screens
 
-Its design direction focuses on:
+- **Today:** greeting, daily progress, seven-day activity, garden preview and task list.
+- **Plan:** switch between day, week and month, and add a task to a chosen date.
+- **Add task:** one form for details, priority, category, due date and repetition.
+- **Rewards:** available points, level progress, stamps and personal rewards.
+- **Me:** profile, totals, garden, and links to statistics and settings.
+- **Settings:** appearance, reminders, feedback, language and accessibility.
 
-- 🌿 A refreshing and welcoming visual identity.
-- ✦ Intuitive navigation and simple interactions.
-- 🎨 Thoughtful colors and visual hierarchy.
-- 🏅 Rewarding feedback and motivational elements.
-- 📱 A mobile-first experience.
+## Customization
 
-The goal is to create an application users actually enjoy opening every day.
+<table>
+  <tr><td align="center" valign="top" width="25%"><img src="docs/screenshots/settings.jpg" alt="Appearance" width="200"><br><sub><b>Appearance</b><br>Mode, font, corners</sub></td><td align="center" valign="top" width="25%"><img src="docs/screenshots/themes.jpg" alt="Themes" width="200"><br><sub><b>Themes</b><br>Built-in palettes</sub></td><td align="center" valign="top" width="25%"><img src="docs/screenshots/color-editor.jpg" alt="Color editor" width="200"><br><sub><b>Color editor</b><br>Personal themes</sub></td><td align="center" valign="top" width="25%"><img src="docs/screenshots/preferences.jpg" alt="Preferences" width="200"><br><sub><b>Preferences</b><br>Reminders and language</sub></td></tr>
+</table>
 
----
+## Design: Botanical Storybook
 
-## 🛠️ Tech Stack
+The interface borrows from botanical journals and countryside storybooks while staying a practical mobile app.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" />
-  <img src="https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" />
-  <img src="https://img.shields.io/badge/Android_Studio-3DDC84?style=for-the-badge&logo=androidstudio&logoColor=white" />
-</p>
+- **Earthy palette:** parchment `#F5F0E5`, forest `#344B3C`, woodland `#526B50`, with a forest-dusk dark mode.
+- **Original illustrations:** watercolor-style art generated by [`scripts/make_storybook_art.py`](scripts/make_storybook_art.py).
+- **Soft, readable UI:** serif headings, leaf-shaped controls and quiet task rows.
 
-| Technology | Purpose |
+## Tech stack
+
+| Technology | Used for |
 |:--|:--|
-| React Native | Cross-platform mobile development |
-| Firebase | Backend services and authentication |
-| Android Studio | Android development and testing |
+| React Native 0.81, React 19 | Mobile interface |
+| Expo SDK 54 | Development tooling, notifications, audio, haptics |
+| TypeScript | Static typing |
+| Firebase Authentication | Email and password accounts |
+| Cloud Firestore | Tasks, rewards and settings |
+| React Navigation | Tab and stack navigation |
+| AsyncStorage | On-device appearance preferences |
+| react-native-svg, react-native-chart-kit | Icons, progress rings and charts |
+| EAS Build | Cloud Android builds |
 
----
+## Architecture
 
-## 📱 Application Screens
+```mermaid
+flowchart TD
+    UI[Screens and components] --> Hooks[Hooks and context]
+    UI --> Design[Design system and themes]
+    Hooks --> Logic[Pure logic: stats, planning, streaks, garden]
+    Hooks --> Services[Services]
+    Services --> Auth[Firebase Authentication]
+    Services --> DB[(Cloud Firestore)]
+    Services --> Notify[Local notifications]
+```
 
-The application includes the following experiences:
+```text
+src/
+├── components/   Feature components (task card, garden, stamps, charts)
+├── constants/    Themes, translations, categories, points
+├── context/      Auth, theme, settings and feedback providers
+├── design/       Reusable UI primitives and tokens
+├── hooks/        Data subscriptions and app behavior
+├── navigation/   Stack, tabs and custom tab bar
+├── screens/      Application screens
+├── services/     Firebase, notifications and effects
+├── types/        Shared TypeScript types
+└── utils/        Testable calculations
+assets/           Logo, icons, sounds and illustrations
+tests/            Logic tests
+firestore.rules   Proposed per-user security rules
+```
 
-- 🔐 Login & Registration
-- 🏠 Home Dashboard
-- ✅ Task Management
-- 📅 Daily / Weekly / Monthly Planning
-- 📊 Productivity Statistics
-- 🏆 Rewards
-- ⚙️ Settings
-
-
-## 🚀 Getting Started
+## Getting started
 
 ### Prerequisites
 
-- Node.js
-- npm
-- Android Studio
-- React Native development environment
-- Firebase project configuration
+- Node.js 22.6 or newer, and npm
+- A Firebase project
+- An Android phone or emulator
+- For local Android builds: Android Studio and JDK 17
 
-### Installation
-
-**1. Clone the repository**
+### 1. Install
 
 ```bash
 git clone https://github.com/ayaachokri/TaskFlow.git
-```
-
-**2. Navigate to the project directory**
-
-```bash
 cd TaskFlow
-```
-
-**3. Install dependencies**
-
-```bash
 npm install
 ```
 
-**4. Configure Firebase**
+### 2. Configure Firebase
 
-Add your Firebase configuration according to the project's existing setup.
+1. In the Firebase console, enable **Email/Password** authentication and create a **Cloud Firestore** database.
+2. Register a web app, then put its values in the `extra` section of `app.config.ts` (`firebaseApiKey`, `firebaseAuthDomain`, `firebaseProjectId`, `firebaseStorageBucket`, `firebaseMessagingSenderId`, `firebaseAppId`).
+3. Review `firestore.rules` and test it before publishing it to your project.
+4. If a query asks for a composite index, open the link in the error message to create it.
 
-**5. Run the application**
+### 3. Run
 
-Use the appropriate development command configured in `package.json`.
+Quick preview in [Expo Go](https://expo.dev/go) (SDK 54). Notification support is limited there.
 
----
+```bash
+npx expo start --go
+```
 
-## 🗺️ Project Roadmap
+Build and run locally on an emulator, or on a phone with USB debugging:
+
+```bash
+npm run android
+npx expo run:android --device
+```
+
+Or build a development client in the cloud. Forks should first replace the EAS `projectId` in `app.config.ts` with their own.
+
+```bash
+npx eas-cli@latest build --profile development --platform android
+npx expo start --dev-client
+```
+
+### 4. Check
+
+```bash
+npx tsc --noEmit
+node --experimental-strip-types tests/reminders.test.mjs
+node --experimental-strip-types tests/search.test.mjs
+node --experimental-strip-types tests/plan.test.mjs
+node --experimental-strip-types tests/streaks.test.mjs
+node --experimental-strip-types tests/themes.test.mjs
+node --experimental-strip-types tests/garden.test.mjs
+```
+
+## Roadmap
 
 - [x] Initial project setup
 - [x] Core application structure
-- [ ] Complete task management experience
-- [ ] Daily, weekly, and monthly planning
-- [ ] Rewards and achievement system
-- [ ] Productivity statistics
-- [ ] Notification improvements
+- [x] Task management
+- [x] Daily, weekly and monthly planning
+- [x] Rewards and achievement system
+- [x] Productivity statistics
+- [ ] Notification improvements (device verification)
 - [ ] UI/UX refinement
 - [ ] Final testing and optimization
 
-*Roadmap items should be updated as development progresses.*
+**Ideas for later:** synced custom themes, persistent offline storage, a visual color picker, seasonal garden decorations, more stamps and automated interface tests.
 
----
+## Author
 
-## 💡 Vision
+**Aya Chokri** · [GitHub](https://github.com/ayaachokri)
 
-TaskFlow is built around a simple idea:
+## License
 
-**Small steps create meaningful progress.**
-
-It's not about doing everything at once. It's about making everyday responsibilities easier to manage, staying consistent, and appreciating every little achievement along the way.
-
----
-
-## 👩‍💻 Developer
-
-**Aya Chokri**
-
-Computer Science Student | Mobile Development | Software Engineering
-
-<p align="center">
-  <a href="https://github.com/ayaachokri">
-    <img src="https://img.shields.io/badge/GitHub-aya2521-182C25?style=for-the-badge&logo=github" />
-  </a>
-</p>
-
----
-
-<p align="center">
-  <strong>Made with ♡, a little creativity, and lots of ☕</strong>
-  <br/>
-  <sub>TaskFlow — Make every little step count. ✦</sub>
-</p>
-See [docs/CONTINUATION.md](docs/CONTINUATION.md) for progress and next steps.
+No license has been specified for this project yet.
