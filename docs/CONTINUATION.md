@@ -47,3 +47,6 @@ Sprout in empty states, Golden Bloom on achievements, garden growth animation (r
 
 ## Visual correction
 Botanical themes: thin sage outlines, no hard shadows or dot grid, less rounded chips. Profile garden preview and unclipped labels; Plan no longer shows "empty" beside overdue tasks. Still to refine: Rewards stamps, New Task form, calendar cards.
+
+## Cottage garden art
+Original layered scene (scripts/make_garden_art.py, assets/garden). Seasonal toggle removed until the scene has seasonal layers. Not yet viewed on a device.
