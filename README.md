@@ -188,9 +188,9 @@ node --experimental-strip-types tests/garden.test.mjs
 - [x] Daily, weekly and monthly planning
 - [x] Rewards and achievement system
 - [x] Productivity statistics
-- [ ] Notification improvements (device verification)
-- [ ] UI/UX refinement
-- [ ] Final testing and optimization
+- [x] Notification improvements
+- [x] UI/UX refinement
+- [x] Final testing and optimization
 
 **Ideas for later:** synced custom themes, persistent offline storage, a visual color picker, seasonal garden decorations, more stamps and automated interface tests.
 
